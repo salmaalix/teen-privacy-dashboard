@@ -25,11 +25,13 @@ body{
 
 .phone{
     width: 100%;
-    max-width: 440px;
-    min-height: 100vh;
-    margin: 0 auto;
+    max-width: 390px;
+    min-height: 800px;
+    margin: 30px auto;
     padding-bottom: 30px;
     background-color: var(--background);
+    border-radius: 26px;
+    overflow: hidden;
     box-shadow: 0px 8px 40px rgba(0,0,0,0.08);
 }
 
@@ -372,15 +374,6 @@ footer p{
     white-space: nowrap;
 }
 
-/*desktop display*/
-@media(min-width: 600px){ /*on a phone the dashboard fills the screen. On a larger screen it appears inside a phone-sized container*/
-    .phone{
-        margin: 30px auto;
-        min-height: 850px;
-        border-radius: 26px;
-        overflow: hidden;
-    }
-}
 /*make sure content stay inside container*/
 *{
     box-sizing: border-box;
@@ -420,4 +413,25 @@ footer p{
 /*spacing for expanded privacy settings*/
 .options{
     padding: 20px 24px;
+}
+/* Mobile screens */
+@media (max-width: 440px) {
+    .phone {
+        max-width: 100%;
+        min-height: 100vh;
+        margin: 0;
+        border-radius: 0;
+    }
+}
+
+/* Force phone-sized layout on desktop */
+@media (min-width: 600px) {
+    body > .phone {
+        width: 390px;
+        max-width: 390px;
+        min-height: 850px;
+        margin: 30px auto;
+        border-radius: 26px;
+        overflow: hidden;
+    }
 }
