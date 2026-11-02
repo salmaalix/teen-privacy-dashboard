@@ -1,13 +1,13 @@
 const icons = {
-    eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>circle cx="12" r="3"/>',
+    eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" r="3"/>',
     shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></>',
-    lightbulb:'<path d="M9 18h6M10 22h4M9 14a6 6 0 1 1 6 0c-1 1-1 2-1 4h-4c0-2 0-3-1-4Z/>',
+    lightbulb: '<path d="M9 18h6M10 22h4M9 14a6 6 0 1 1 6 0c-1 1-1 2-1 4h-4c0-2 0-3-1-4Z"/>',
     search:'<circle cx="11" r="8"/><path d="m21 21-4.35-4.35"/>',
     lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6>M9 3v15M15 6v15"/>',
     users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
-    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v513 2"/>',
-    heart:'<path d="M20.8 4.6a5.5 0 0 0-7.8 0L12 5.7l-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/>',
     message:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a0 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3a8.5 8.5 0 0 1 8.5 8.5Z/>',
     tag:'<path d="M20 13 13 20a2 2 0 0 1-3 0l-7-7V4h9l8 8a2 2 0 0 1 0 1Z"/><circle cx="7.5" cy="8" r="1"/>',
 };
@@ -142,7 +142,7 @@ const state={instagram:{}, snapchat:{}};
 
 for(const[platform,items] of Object.entries(data)) {
     for(const item of items){
-        const storageKey = `${platformName}-${item.id}`;
+        const storageKey = `${platform}-${item.id}`;
         const savedValue =localStorage.getItem(storageKey);
         const savedNumber=Number(savedValue);
 
@@ -153,9 +153,9 @@ for(const[platform,items] of Object.entries(data)) {
             savedNumber<item.choices.length
         )
         {
-            state[platformName][item.id]=savedNumber;
+            state[platform][item.id]=savedNumber;
         }else{
-            state[platformName][item.id]=item.initial;
+            state[platform][item.id]=item.initial;
         }
     }
 }
@@ -181,7 +181,7 @@ function render(){
 
         let options="";
         if(isExpanded){
-            options=`<div class=options">
+            options=`<div class="options">
             <p>${item.explain}</p>
             ${item.choices.map((choices,index)=>`
                 <label>
@@ -230,7 +230,8 @@ function render(){
             document.querySelector("#summary-chips").innerHTML=items.map(item=>{
                 const value=state[platform][item.id];
                 return `<span class="chip">
-                    ${item.icon}:${item.choices[value]}
+                    ${icon(item.icon)}
+                    ${item.choices[value]}
                     </span>`;
             }).join("");
 
@@ -281,7 +282,7 @@ function render(){
         }
         results.innerHTML=mathces.map(item=> `
             <div class="help-item">
-                <strong${item.name}</strong>
+                <strong>${item.name}</strong>
                 <p>${item.explain}</p>
             </div>
             `).join("");
@@ -309,7 +310,7 @@ function render(){
 
     /*change a setting*/
     document.querySelector("#settings").addEventListener("change", event=>{
-        if(!event.target.mathces('input[type="radio"]')){
+        if(!event.target.matches('input[type="radio"]')){
             return;
         }
         const id =event.target.dataset.id;
