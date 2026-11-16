@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Instagram Privatliv - Speciale Prototype</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+    <main class="phone">
+        <!-- Header -->
+        <header class="topbar">
+            <button
+                type="button"
+                class="back-button"
+                id="back-button"
+                aria-label="Gå tilbage"
+                hidden>
+                <span data-icon="arrow-left"></span>
+            </button>
+
+            <h1 id="page-title">Privatliv på Instagram</h1>
+            <span class="top-icon"
+                  data-icon="shield"
+                  aria-hidden="true"></span>
+        </header>
+
+        <!-- HOME SCREEN -->
+        <div id="home-screen" class="screen active">
+
+            <!-- Introduction -->
+            <section class="intro">
+                <p class="platform-label">INSTAGRAM</p>
+                <h2>Dit privatlivsoverblik</h2>
+                <p>Få overblik over, hvem der kan se dine oplysninger på Instagram.</p>
+                <span class="prototype">Testprofil</span>
+            </section>
+
+            <!-- Privacy status -->
+            <section class="section">
+                <div class="status-card">
+                    <span class="status-icon"
+                          data-icon="lock"></span>
+
+                    <div class="status-content">
+                        <h3>Din profil</h3>
+                        <p id="profile-status">Privat profil</p>
+
+                        <p class="status-description">
+                            Se, hvem der kan se dine opslag og profiloplysninger.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Navigation -->
+            <section class="section">
+                <h2>Mine privatlivsindstillinger</h2>
+                <p class="subheading"> Vælg, hvad du gerne vil undersøge.</p>
+                <nav class="navigation-card"
+                     aria-label="Privatlivsmenu">
+
+                    <button
+                        type="button"
+                        class="nav-item"
+                        data-screen="visibility-screen">
+                        <span class="nav-icon"
+                              data-icon="eye"></span>
+                        <span class="nav-content">
+                            <strong>Hvem kan se mig?</strong>
+                            <small>
+                                Se hvad andre kan finde ud af om dig
+                            </small>
+                        </span>
+                        <span class="nav-arrow"
+                              aria-hidden="true">›</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="nav-item"
+                        data-screen="activity-screen">
+                        <span class="nav-icon"
+                              data-icon="heart"></span>
+                        <span class="nav-content">
+                            <strong>Min aktivitet</strong>
+                            <small> Likes, aktivitet og interaktioner </small>
+                        </span>
+
+                        <span class="nav-arrow"
+                              aria-hidden="true">›</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="nav-item"
+                        data-screen="settings-screen">
+
+                        <span class="nav-icon"
+                              data-icon="settings"></span>
+
+                        <span class="nav-content">
+                            <strong>Privatlivsindstillinger</strong>
+                            <small> Find og ændr dine indstillinger </small>
+                        </span>
+
+                        <span class="nav-arrow"
+                              aria-hidden="true">›</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="nav-item"
+                        data-screen="help-screen">
+
+                        <span class="nav-icon"
+                              data-icon="search"></span>
+
+                        <span class="nav-content">
+                            <strong>Hjælp og forklaringer</strong>
+                            <small> Forstå hvad indstillingerne betyder </small>
+                        </span>
+
+                        <span class="nav-arrow"
+                              aria-hidden="true">›</span>
+                    </button>
+
+                </nav>
+            </section>
+
+            <!-- Summary -->
+            <section class="section">
+                <h2>
+                    <span class="section-icon"
+                          data-icon="eye"></span>
+                    Mit overblik
+                </h2>
+
+                <div class="summary-card">
+                    <p id="summary-text"> Her er dine valgte indstillinger.</p>
+                    <div id="summary-chips"
+                         class="chips"></div>
+                </div>
+            </section>
+        </div>
+
+
+        <!-- VISIBILITY SCREEN -->
+        <div id="visibility-screen" class="screen" hidden>
+
+            <section class="section">
+                <h2>Hvem kan se mig?</h2>
+                <p class="subheading"> Få overblik over, hvilke oplysninger andre kan se på din profil.
+                </p>
+
+                <!-- Audience preview -->
+                <div class="preview-card">
+                    <h3>Se din profil som andre</h3>
+                    <p> Vælg en person for at undersøge, hvad de kan se. </p>
+
+                    <label for="audience-select"> Hvem vil du se din profil som?</label>
+
+                    <select id="audience-select">
+                        <option value="stranger"> En person, der ikke følger mig </option>
+
+                        <option value="follower"> En godkendt følger </option>
+                        <option value="close-friend"> En nær ven </option>
+                    </select>
+
+                    <div id="profile-preview"
+                         class="profile-preview"
+                         aria-live="polite">
+                    </div>
+
+                    <p class="preview-disclaimer">Dette er en visning baseret på testprofilens indstillinger. </p>
+                </div>
+
+            </section>
+
+            <!-- Visibility settings -->
+            <section class="section">
+
+                <h2>Dine synlighedsindstillinger</h2>
+
+                <p class="subheading">
+                    Tryk på en indstilling for at læse mere eller ændre den. </p>
+
+                <div id="visibility-settings"
+                     class="settings-card"></div>
+
+            </section>
+        </div>
+
+
+        <!-- ACTIVITY SCREEN -->
+        <div id="activity-screen" class="screen" hidden>
+
+            <section class="section">
+
+                <h2>Min aktivitet</h2>
+                <p class="subheading">
+                    Undersøg, hvem der kan se dine aktiviteter og interaktioner.</p>
+
+                <div class="info-card">
+                    <span class="info-icon"
+                          data-icon="lightbulb"></span>
+                    <p> Dine likes og interaktioner kan være synlige for andre afhængigt af aktiviteten og Instagrams funktioner.</p>
+                </div>
+
+                <div id="activity-settings"
+                     class="settings-card"></div>
+
+            </section>
+
+        </div>
+
+
+        <!-- SETTINGS SCREEN -->
+        <div id="settings-screen" class="screen" hidden>
+
+            <section class="section">
+
+                <h2>Privatlivsindstillinger</h2>
+
+                <p class="subheading"> Her har vi samlet dine privatlivsindstillinger ét sted.
+                </p>
+
+                <div id="settings"
+                     class="settings-card"></div>
+
+            </section>
+
+            <section class="section">
+
+                <h2>
+                    <span class="section-icon"
+                          data-icon="lightbulb"></span>
+                    Godt at vide
+                </h2>
+
+                <div id="tip"
+                     class="tip-card"></div>
+
+            </section>
+
+        </div>
+
+
+        <!-- HELP SCREEN -->
+        <div id="help-screen" class="screen" hidden>
+
+            <section class="section">
+
+                <h2>Hjælp til indstillinger</h2>
+
+                <p class="subheading"> Er du i tvivl om en indstilling? Søg med dine egne ord. </p>
+
+                <label for="search">Hvad vil du gerne vide? </label>
+
+                <input
+                    id="search"
+                    type="search"
+                    placeholder="F.eks. hvem kan se min story?"
+                    autocomplete="off">
+
+                <div id="help-results"
+                     class="help-results"
+                     aria-live="polite"></div>
+            </section>
+        </div>
+
+
+        <!-- Footer -->
+        <footer>
+            <p> Dette er en prototype udviklet som en del af et specialeprojekt. Den er ikke tilknyttet Instagram.
+            </p>
+        </footer>
+    </main>
+</body>
+</html>
