@@ -305,6 +305,21 @@ body{
     flex-shrink: 0;
 }
 
+/* Reset button defaults for clickable overview chips */
+#summary-chips button.chip {
+    -webkit-appearance: none;
+    appearance: none;
+    border: 0;
+    box-shadow: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+#summary-chips button.chip:focus-visible {
+    outline: 2px solid #7755d7;
+    outline-offset: 3px;
+}
+
 /*privacy tips*/
 
 .tip-card{
@@ -316,6 +331,55 @@ body{
     color: var(--secondary-text);
     font-size: 13px;
     line-height: 1.6;
+}
+.scenario-action{
+    margin-bottom: 12px !important;
+    color: var(--text) !important;
+    font-weight: 600;
+}
+.scenario-guidance{
+    padding: 12px;
+    border-radius: 12px;
+    background-color: #faf9ff;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+}
+.scenario-guidance p{
+    margin-top: 6px;
+}
+.scenario-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+.scenario-button{
+    flex: 1 1 130px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background-color: var(--white);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.scenario-button:hover{
+    border-color: var(--purple);
+    background-color: #faf9ff;
+}
+.scenario-button.primary{
+    border-color: var(--purple);
+    background-color: var(--purple);
+    color: var(--white);
+}
+.scenario-button.primary:hover{
+    background-color: #6844c2;
+}
+.scenario-button.secondary{
+    flex-grow: 0;
 }
 
 /*search and help*/
@@ -342,6 +406,7 @@ body{
     background-color: var(--white);
     border: 1px solid var(--border);
     border-radius: 12px;
+    text-align: left !important;
 }
 .help-item strong{
     font-size: 13px;
@@ -434,4 +499,14 @@ footer p{
         border-radius: 26px;
         overflow: hidden;
     }
+}
+#help-results button.help-result,
+#help-results button.help-result strong,
+#help-results button.help-result p {
+    text-align: left !important;
+}
+
+#help-results button.help-result {
+    display: block;
+    width: 100%;
 }

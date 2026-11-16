@@ -65,7 +65,7 @@ const data={
         name:"Likes og aktivitiet", 
         icon:"heart", 
         description:"Få overblik over hvem der kan se dine likes og din aktivitet", 
-        choices:["Vis alt","Begrænset visning"], 
+        choices:["Synlig for andre","Begrænset synlighed"], 
         initial:0,
         explain:"Noget af din aktivitet kan være synlig for andre, f.eks. hvem du følger, hvad du liker og hvilke kommentarer du skriver",
         keywords:["likes", "synes godt om", "hjerter", "aktivitet","kommentar"]
@@ -118,7 +118,7 @@ const data={
          name:"Aktivitet og synlighed", 
          icon:"clock", 
          description:"Forstå hvad folk kan se og må vide om din aktivitet", 
-         choices:["Vis alt","Begrænset synlighed", "Skjul aktivitet"], 
+         choices:["Synlig for andre","Begrænset synlighed", "Skjul aktivitet"], 
          initial:0,
          explain:"Nogle funktioner kan vise andre hvornår du er online, hvad du laver og hvem du interagerer med. Du kan begrænse hvor meget af din aktivitet der er synlig for andre",
          keywords:["aktivitet","online","status","synlighed","hvem kan se mig","batteri","aktiv"]
@@ -161,6 +161,7 @@ for(const[platform,items] of Object.entries(data)) {
 }
 let platform='instagram'; 
 let expanded=null;
+let activeScenario=null;
 
 /*Display dashboard*/
 function render(){
@@ -224,69 +225,192 @@ function render(){
                 ${options}
             </div>`; }).join("");
 
-            /*update privacy overview */
+           /*update privacy overview */
             document.querySelector("#summary-text").textContent =
             `Her er dine valgte indstillinger på ${platform==="instagram" ? "Instagram":"Snapchat"}. `;
-            document.querySelector("#summary-chips").innerHTML=items.map(item=>{
-                const value=state[platform][item.id];
-                return `<span class="chip">
-                    ${icon(item.icon)}
-                    ${item.choices[value]}
-                    </span>`;
-            }).join("");
 
-            /*update privacy */
-            const tip = platform==="instagram"
-            ?"Instagram giver dig mulighed for at vælge, hvem der kan se dine opslag, stories og aktivitet. Du kan også bestemme, hvem der må tagge eller omtale dig."
-            : "Din lokation kan være praktisk at dele med venner, men det er også vigtigt at vide hvem der kan se dig";
+            const overviewLabels = {
+                profile: {
+                    "Alle": "Profil: Alle",
+                    "Godkendte følgere": "Profil: Godkendte følgere"
+                },
+                story: {
+                    "Alle følgere": "Story: Alle følgere",
+                    "Nære venner": "Story: Nære venner",
+                    "Skjul for bestemte personer": "Story: Skjult for valgte"
+                },
+                activity: {
+                    "Synlig": "Aktivitet: Synlig",
+                    "Skjult": "Aktivitet: Skjult"
+                },
+                likes: {
+                    "Synlig for andre": "Likes: Synlige",
+                    "Begrænset synlighed": "Likes: Begrænset"
+                },
+                tags: {
+                    "Alle": "Tags: Alle",
+                    "Personer jeg følger": "Tags: Personer jeg følger",
+                    "Ingen": "Tags: Ingen"
+                }
+            };
 
-            document.querySelector("#tip").innerHTML=`<p>${tip}</p>`;
+           document.querySelector("#summary-chips").innerHTML = items.map(item => {
+    const value = state[platform][item.id];
+    const choice = item.choices[value];
+    const label = platform === "instagram"
+        ? overviewLabels[item.id]?.[choice] || choice
+        : choice;
+
+    return `<button type="button" class="chip" data-overview-setting="${item.id}">
+        ${icon(item.icon)}
+        ${label}
+    </button>`;
+}).join("");
+
+document.querySelector("#summary-chips").onclick = event => {
+    const chip = event.target.closest("[data-overview-setting]");
+    if (!chip) return;
+
+    expanded = chip.dataset.overviewSetting;
+    render();
+    document.querySelector(`#settings [data-expand="${expanded}"]`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
+            /*show contextual scenario guidance*/
+            renderScenario();
 
             /*update search results */
             renderHelp();
     }
 
-    /*seach for privacy settings*/
+    function renderScenario(){
+        const tip=document.querySelector("#tip");
 
-    function renderHelp(){
-        const query =document.querySelector("#search")
-            .value.toLocaleLowerCase("da-DK")
-            .trim();
-        const results =document.querySelector("#help-results");
-
-        /*show no results until the user start their search*/
-        if(query===""){
-            results.innerHTML="";
+        if(activeScenario==="like"){
+            tip.innerHTML=`
+                <p class="scenario-action">❤️ Du har liket et opslag</p>
+                <div class="scenario-guidance">
+                    <strong>Vidste du, at andre kan se dit like?</strong>
+                    <p>Når du liker et opslag på Instagram, kan andre se, at du har liket det. På Reels kan dine likes også blive fremhævet for venner. Du kan ændre, hvem der kan se dine likes, i dine privatlivsindstillinger.</p>
+                </div>
+                <div class="scenario-actions">
+                    <button type="button" class="scenario-button primary" data-open-setting="likes">Ændr indstilling</button>
+                    <button type="button" class="scenario-button secondary" data-dismiss-scenario>Forstået</button>
+                </div>`;
             return;
         }
 
-        const mathces = data[platform].filter(item=>{
-            const searchText=[
-                item.name,
-                item.description,
-                item.explain,
-                ...item.keywords
-            ].join(" ").toLocaleLowerCase("da-DK");
-            return searchText.includes(query);
-        });
-
-        if (mathces.length===0){
-            results.innerHTML=`
-            <div class="help-item">
-            <p>
-                Ingen resultater. Prøv et andet ord, f.eks. "lokation", "story" eller "aktiv".
-            </p>
-
-        </div>`;
-        return;
+        if(activeScenario==="story"){
+            tip.innerHTML=`
+                <p class="scenario-action">📷 Du er ved at dele en story</p>
+                <div class="scenario-guidance">
+                    <strong>Ved du, hvem der kan se din story?</strong>
+                    <p>Når du deler en story på Instagram, afhænger det af dine privatlivsindstillinger, hvem der kan se den. Du kan vælge at dele den med nære venner eller skjule den for bestemte personer.</p>
+                </div>
+                <div class="scenario-actions">
+                    <button type="button" class="scenario-button primary" data-open-setting="story">Vælg hvem der kan se den</button>
+                    <button type="button" class="scenario-button secondary" data-dismiss-scenario>Forstået</button>
+                </div>`;
+            return;
         }
-        results.innerHTML=mathces.map(item=> `
-            <div class="help-item">
-                <strong>${item.name}</strong>
-                <p>${item.explain}</p>
-            </div>
-            `).join("");
+
+        tip.innerHTML=`
+            <p>Prøv en situation for at se, hvordan privatlivsinformation kan vises, når den bliver relevant.</p>
+            <div class="scenario-actions">
+                <button type="button" class="scenario-button" data-scenario="like">❤️ Like et opslag</button>
+                <button type="button" class="scenario-button" data-scenario="story">📷 Del en story</button>
+            </div>`;
     }
+
+    /*seach for privacy settings*/
+
+    function normalizeSearchText(text) {
+    return text
+        .toLocaleLowerCase("da-DK")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+}
+
+function editDistance(a, b) {
+    const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+
+    for (let i = 1; i <= a.length; i++) {
+        let previous = row[0];
+        row[0] = i;
+
+        for (let j = 1; j <= b.length; j++) {
+            const oldValue = row[j];
+            row[j] = Math.min(
+                row[j] + 1,
+                row[j - 1] + 1,
+                previous + (a[i - 1] === b[j - 1] ? 0 : 1)
+            );
+            previous = oldValue;
+        }
+    }
+
+    return row[b.length];
+}
+
+function renderHelp() {
+    const query = normalizeSearchText(
+        document.querySelector("#search").value.trim()
+    );
+    const results = document.querySelector("#help-results");
+
+    if (!query) {
+        results.innerHTML = "";
+        return;
+    }
+
+    const queryWords = query.split(/\s+/);
+    const matches = data[platform].filter(item => {
+        const text = normalizeSearchText([
+            item.name,
+            item.description,
+            item.explain,
+            ...item.keywords
+        ].join(" "));
+
+        const words = text.split(/\s+/);
+
+        return queryWords.every(queryWord =>
+            words.some(word =>
+                word.includes(queryWord) ||
+                (queryWord.length >= 4 &&
+                    editDistance(queryWord, word) <= (queryWord.length > 6 ? 2 : 1))
+            )
+        );
+    });
+
+    if (matches.length === 0) {
+        results.innerHTML = `
+            <div class="help-item">
+                <p>Ingen resultater. Prøv et andet ord, f.eks. "lokation", "story" eller "aktiv".</p>
+            </div>`;
+        return;
+    }
+
+    results.innerHTML = matches.map(item => `
+        <button type="button" class="help-item help-result"
+            data-help-setting="${item.id}">
+            <strong>${item.name}</strong>
+            <p>${item.explain}</p>
+        </button>
+    `).join("");
+}
+
+    document.querySelector("#help-results").addEventListener("click", event => {
+    const result = event.target.closest("[data-help-setting]");
+    if (!result) return;
+
+    expanded = result.dataset.helpSetting;
+    render();
+
+    document.querySelector(`#settings [data-expand="${expanded}"]`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
 
     /*button interactions - switch between Instagram and Snapchat*/
     document.querySelectorAll(".platform").forEach(button=>{
@@ -300,7 +424,7 @@ function render(){
 
     /*open/close privacy setting*/
     document.querySelector("#settings").addEventListener("click", event=>{
-        const button =event.target.closest("[data-expand");
+        const button =event.target.closest("[data-expand]");
 
         if(!button)return;
         const id=button.dataset.expand;
@@ -324,6 +448,31 @@ function render(){
 
 /*search while you type*/
 document.querySelector("#search").addEventListener("input",renderHelp);
+
+/*Contextual privacy scenarios*/
+document.querySelector("#tip").addEventListener("click",event=>{
+    const scenarioButton=event.target.closest("[data-scenario]");
+    if(scenarioButton){
+        activeScenario=scenarioButton.dataset.scenario;
+        renderScenario();
+        return;
+    }
+
+    if(event.target.closest("[data-dismiss-scenario]")){
+        activeScenario=null;
+        renderScenario();
+        return;
+    }
+
+    const settingButton=event.target.closest("[data-open-setting]");
+    if(!settingButton)return;
+
+    platform="instagram";
+    expanded=settingButton.dataset.openSetting;
+    activeScenario=null;
+    render();
+    document.querySelector("#settings").scrollIntoView({behavior:"smooth",block:"center"});
+});
 
 /*initialise the application*/
 /*add icons to section headers */
