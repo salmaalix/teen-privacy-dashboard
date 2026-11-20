@@ -1,4 +1,3 @@
-
 /* 1. COLOURS AND GENERAL STYLING */
 
 :root {
@@ -748,4 +747,57 @@ footer p {
     .nav-item {
         min-height: 68px;
     }
+}
+
+/* Clickable overview chips ("Mit overblik") */
+
+button.chip {
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s;
+}
+
+button.chip:hover {
+    background: var(--snap-yellow);
+}
+
+.chip svg {
+    flex-shrink: 0;
+}
+
+/* Search results that link to a setting */
+
+.help-title {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.help-text {
+    display: block;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+button.help-result {
+    display: block;
+    width: 100%;
+    color: var(--text);
+    text-align: left;
+}
+
+button.help-result:hover {
+    border-color: #171717;
+    background: #FFFEEB;
+}
+
+.help-link {
+    display: block;
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: underline;
 }
