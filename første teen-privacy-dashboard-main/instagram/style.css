@@ -1,4 +1,3 @@
-
 /* GENERAL STYLING*/
 
 :root {
@@ -673,4 +672,140 @@ footer p {
 
 .chip svg {
     flex-shrink: 0;
+}
+
+/* Clickable overview chips ("Mit overblik") */
+
+button.chip {
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s;
+}
+
+button.chip:hover {
+    background: #e4d9ff;
+}
+
+button.chip:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 2px;
+}
+
+/* Highlight the setting you were sent to */
+
+.setting-button:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: -3px;
+}
+
+/* Scenarios ("Prøv en situation") */
+
+.scenario-card {
+    border-left: 4px solid var(--purple);
+}
+
+.scenario-card > p {
+    color: var(--muted);
+}
+
+.scenario-card .scenario-action {
+    margin-bottom: 12px;
+    color: var(--text);
+    font-weight: 700;
+}
+
+.scenario-guidance {
+    padding: 12px;
+    border-radius: 12px;
+    background: #faf9ff;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.scenario-card .scenario-guidance p {
+    margin-top: 6px;
+    color: var(--muted);
+}
+
+.scenario-card .scenario-current {
+    margin-top: 10px;
+    color: var(--purple-dark);
+}
+
+.scenario-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.scenario-button {
+    flex: 1 1 130px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.scenario-button:hover {
+    border-color: var(--purple);
+    background: #faf9ff;
+}
+
+.scenario-button.primary {
+    border-color: var(--purple);
+    background: var(--purple);
+    color: var(--white);
+}
+
+.scenario-button.primary:hover {
+    background: var(--purple-dark);
+}
+
+.scenario-button.secondary {
+    flex-grow: 0;
+}
+
+/* Search results that link to a setting */
+
+.help-title {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.help-text {
+    display: block;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+button.help-result {
+    display: block;
+    width: 100%;
+    color: var(--text);
+    text-align: left;
+}
+
+button.help-result:hover {
+    border-color: var(--purple);
+    background: #faf9ff;
+}
+
+button.help-result:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 2px;
+}
+
+.help-link {
+    display: block;
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--purple);
 }

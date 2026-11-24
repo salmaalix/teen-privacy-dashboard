@@ -1,4 +1,3 @@
-
 "use strict";
 
 /*TEST PROFILE AND PRIVACY SETTINGS*/
@@ -8,6 +7,7 @@ const privacyState = {
     storyAudience: "followers",
     closeFriends: ["Anna", "Emil", "Sofia"],
     activityStatus: true,
+    likes: "visible", 
     tags: "following"
 };
 
@@ -171,6 +171,23 @@ const settingsData = [
         category: "activity"
     },
 
+    /* Likes setting, so the like-scenario and search have a setting to open */
+    {
+        id: "likes",
+        title: "Likes og aktivitet",
+        description: "Få overblik over hvem der kan se dine likes og din aktivitet.",
+        explanation:
+            "Noget af din aktivitet kan være synlig for andre, " +
+            "f.eks. hvem du følger, hvad du liker og hvilke kommentarer du skriver. " +
+            "Der findes ikke én samlet indstilling, der skjuler alle dine likes.",
+        icon: "heart",
+        options: [
+            { value: "visible", label: "Synlig for andre" },
+            { value: "limited", label: "Begrænset synlighed" }
+        ],
+        category: "activity"
+    },
+
     {
         id: "tags",
         title: "Tags og omtaler",
@@ -323,6 +340,51 @@ function setupSettings() {
         renderSettings();
         updateSummary();
         renderProfilePreview();
+        renderScenario(); 
+    });
+}
+
+
+/* GO DIRECTLY TO A SETTING
+   Used by the overview chips, the scenarios and the search results.
+   Finds the screen the setting lives on, opens that screen,
+   expands the setting and scrolls to it. */
+
+const settingScreens = {
+    visibility: "visibility-screen",
+    activity: "activity-screen"
+};
+
+function openSetting(id) {
+    const setting = settingsData.find(s => s.id === id);
+
+    if (!setting) return;
+
+    const screenId = settingScreens[setting.category] || "settings-screen";
+
+    expandedSetting = id;
+    renderSettings();
+    showScreen(screenId);
+
+    const target = document.querySelector(
+        `#${screenId} [data-expand="${id}"]`
+    );
+
+    if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.focus({ preventScroll: true });
+    }
+}
+
+function setupSettingLinks() {
+    document.addEventListener("click", event => {
+        const link = event.target.closest("[data-open-setting]");
+
+        if (!link) return;
+
+        activeScenario = null;
+        renderScenario();
+        openSetting(link.dataset.openSetting);
     });
 }
 
@@ -339,30 +401,44 @@ function updateSummary() {
     const summary = document.getElementById("summary-text");
 
     summary.textContent =
-        "Her er dine valgte privatlivsindstillinger på Instagram.";
+        "Her er dine valgte privatlivsindstillinger på Instagram. " +
+        "Tryk på en indstilling for at ændre den.";
 
+    /* Each chip says WHICH setting it describes (e.g. "Profil: Godkendte følgere")
+       and links to that setting */
     const chips = [
         {
+            id: "privateAccount",
             icon: "lock",
             label: privacyState.privateAccount
-                ? "Privat"
-                : "Offentlig"
+                ? "Profil: Godkendte følgere"
+                : "Profil: Alle (offentlig)"
         },
         {
+            id: "storyAudience",
             icon: "users",
             label: privacyState.storyAudience === "close"
-                ? "Nære venner"
-                : "Almindelig story"
+                ? "Story: Nære venner"
+                : "Story: Alle følgere"
         },
         {
+            id: "activityStatus",
             icon: "clock",
             label: privacyState.activityStatus
-                ? "Aktivitet synlig"
-                : "Aktivitet skjult"
+                ? "Aktivitet: Synlig"
+                : "Aktivitet: Skjult"
         },
         {
+            id: "likes",
+            icon: "heart",
+            label: privacyState.likes === "limited"
+                ? "Likes: Begrænset"
+                : "Likes: Synlige for andre"
+        },
+        {
+            id: "tags",
             icon: "tag",
-            label: getSettingLabel(
+            label: "Tags: " + getSettingLabel(
                 settingsData.find(s => s.id === "tags")
             )
         }
@@ -370,10 +446,12 @@ function updateSummary() {
 
     document.getElementById("summary-chips").innerHTML =
         chips.map(chip => `
-            <span class="chip">
+            <button type="button"
+                    class="chip"
+                    data-open-setting="${chip.id}">
                 ${icon(chip.icon, 15)}
                 ${chip.label}
-            </span>
+            </button>
         `).join("");
 }
 
@@ -456,88 +534,297 @@ function renderTip() {
 }
 
 
+/* CONTEXTUAL PRIVACY SCENARIOS ("Prøv en situation")
+   Simulates the message a user could get the first time they
+   do something on the platform: who can see it with the current
+   setting, and a button that takes them to that setting. */
+
+let activeScenario = null;
+
+const scenarios = {
+    like: {
+        button: "❤️ Like et opslag",
+        action: "❤️ Du har liket et opslag",
+        title: "Vidste du, at andre kan se dit like?",
+        text:
+            "Når du liker et opslag på Instagram, kan andre se, at du har liket det. " +
+            "På Reels kan dine likes også blive fremhævet for venner. " +
+            "Du kan ændre, hvem der kan se dine likes, i dine privatlivsindstillinger.",
+        setting: "likes",
+        settingButton: "Ændr indstilling"
+    },
+    story: {
+        button: "📷 Del en story",
+        action: "📷 Du er ved at dele en story",
+        title: "Ved du, hvem der kan se din story?",
+        text:
+            "Når du deler en story på Instagram, afhænger det af dine privatlivsindstillinger, " +
+            "hvem der kan se den. Du kan vælge at dele den med nære venner " +
+            "eller skjule den for bestemte personer.",
+        setting: "storyAudience",
+        settingButton: "Vælg hvem der kan se den"
+    }
+};
+
+function renderScenario() {
+    const container = document.getElementById("scenario");
+    const scenario = scenarios[activeScenario];
+
+    if (!scenario) {
+        container.innerHTML = `
+            <p>
+                Prøv en situation for at se, hvordan privatlivsinformation
+                kan vises, når den bliver relevant.
+            </p>
+            <div class="scenario-actions">
+                ${Object.entries(scenarios).map(([id, s]) => `
+                    <button type="button"
+                            class="scenario-button"
+                            data-scenario="${id}">
+                        ${s.button}
+                    </button>
+                `).join("")}
+            </div>
+        `;
+        return;
+    }
+
+    const setting = settingsData.find(s => s.id === scenario.setting);
+
+    container.innerHTML = `
+        <p class="scenario-action">${scenario.action}</p>
+
+        <div class="scenario-guidance">
+            <strong>${scenario.title}</strong>
+            <p>${scenario.text}</p>
+            <p class="scenario-current">
+                Din nuværende indstilling:
+                <strong>${getSettingLabel(setting)}</strong>
+            </p>
+        </div>
+
+        <div class="scenario-actions">
+            <button type="button"
+                    class="scenario-button primary"
+                    data-open-setting="${scenario.setting}">
+                ${scenario.settingButton}
+            </button>
+            <button type="button"
+                    class="scenario-button secondary"
+                    data-dismiss-scenario>
+                Forstået
+            </button>
+        </div>
+    `;
+}
+
+function setupScenarios() {
+    document.getElementById("scenario")
+        .addEventListener("click", event => {
+            const scenarioButton = event.target.closest("[data-scenario]");
+
+            if (scenarioButton) {
+                activeScenario = scenarioButton.dataset.scenario;
+                renderScenario();
+                return;
+            }
+
+            if (event.target.closest("[data-dismiss-scenario]")) {
+                activeScenario = null;
+                renderScenario();
+            }
+            
+        });
+}
+
+
 /* SEARCH AND HELP */
 
+/* "Setting" links each help topic to the setting it opens */
 const helpTopics = [
     {
-        keywords: ["privat", "offentlig", "profil", "konto"],
+        keywords: ["privat", "offentlig", "profil", "konto", "følgere", "opslag"],
         title: "Privat eller offentlig profil",
         text:
             "En privat profil kræver, at du godkender " +
             "nye følgere. Nogle profiloplysninger " +
-            "er stadig synlige."
+            "er stadig synlige.",
+        setting: "privateAccount"
     },
     {
-        keywords: ["story", "stories", "nære", "venner"],
+        keywords: ["story", "stories", "historie", "nære", "venner", "dele"],
         title: "Hvem kan se mine stories?",
         text:
             "Du kan dele stories med forskellige " +
-            "målgrupper, blandt andet Nære venner."
+            "målgrupper, blandt andet Nære venner.",
+        setting: "storyAudience"
     },
     {
-        keywords: ["aktiv", "online", "aktivitet"],
+        keywords: ["aktiv", "online", "aktivitet", "status", "sidst"],
         title: "Aktivitetsstatus",
         text:
             "Du kan vælge, om andre skal kunne se " +
-            "din aktivitetsstatus."
+            "din aktivitetsstatus.",
+        setting: "activityStatus"
     },
     {
-        keywords: ["tag", "omtale", "nævne"],
+        keywords: ["tag", "tags", "tagge", "omtale", "nævne", "billeder"],
         title: "Tags og omtaler",
         text:
             "Du kan begrænse, hvem der må tagge " +
-            "eller omtale dig."
+            "eller omtale dig.",
+        setting: "tags"
     },
     {
-        keywords: ["like", "likes", "reels", "synes godt"],
+        keywords: ["like", "likes", "reels", "synes godt", "hjerte", "kommentar"],
         title: "Likes og aktivitet",
         text:
             "Likes og andre interaktioner kan være " +
             "synlige afhængigt af, hvor de foretages. " +
             "Der findes ikke én samlet indstilling, " +
-            "der skjuler alle dine likes."
+            "der skjuler alle dine likes.",
+        setting: "likes"
     },
     {
-        keywords: ["lokation", "placering", "sted", "gps"],
+        keywords: ["lokation", "placering", "sted", "gps", "kort"],
         title: "Lokation",
         text:
             "Instagram kan bruge lokationsoplysninger " +
             "afhængigt af funktioner og tilladelser. " +
             "Du kan gennemgå appens adgang til " +
             "lokation i telefonens indstillinger."
+        
     }
 ];
+
+
+/* FORGIVING SEARCH
+   - ignores capital letters, accents and punctuation
+   - ignores filler words like "hvem", "kan", "se", "min"
+   - accepts small spelling mistakes ("lokaton", "privt")
+   - sorts the best matches first */
+
+const stopWords = new Set([
+    "hvem", "hvad", "hvor", "hvordan", "hvorfor", "kan", "se", "ser",
+    "min", "mit", "mine", "mig", "jeg", "du", "dig", "din", "dit", "dine",
+    "er", "der", "det", "den", "de", "en", "et", "og", "i", "pa", "til",
+    "af", "at", "om", "andre", "har", "man", "med", "for", "ikke", "sa",
+    "skal", "vil", "gerne", "nar", "nogen", "alle"
+]);
+
+function normalizeSearchText(text) {
+    return text
+        .toLocaleLowerCase("da-DK")
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/[^a-z0-9æø\s]/g, " ");
+}
+
+function getSearchWords(text) {
+    return normalizeSearchText(text).split(/\s+/).filter(Boolean);
+}
+
+function editDistance(a, b) {
+    const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+
+    for (let i = 1; i <= a.length; i++) {
+        let previous = row[0];
+        row[0] = i;
+
+        for (let j = 1; j <= b.length; j++) {
+            const oldValue = row[j];
+            row[j] = Math.min(
+                row[j] + 1,
+                row[j - 1] + 1,
+                previous + (a[i - 1] === b[j - 1] ? 0 : 1)
+            );
+            previous = oldValue;
+        }
+    }
+
+    return row[b.length];
+}
+
+function wordsMatch(queryWord, word) {
+    if (queryWord === word) return true;
+
+    // "lok" finds "lokation"
+    if (queryWord.length >= 3 && word.includes(queryWord)) return true;
+
+    // "lokationsdeling" finds "lokation"
+    if (word.length >= 4 && queryWord.includes(word)) return true;
+
+    // spelling mistakes: 1 wrong letter, or 2 in long words
+    if (queryWord.length >= 4) {
+        const allowed = queryWord.length > 6 ? 2 : 1;
+        return Math.abs(queryWord.length - word.length) <= allowed &&
+            editDistance(queryWord, word) <= allowed;
+    }
+
+    return false;
+}
+
+function scoreTopic(topic, queryWords) {
+    const setting = settingsData.find(s => s.id === topic.setting);
+
+    const strongWords = getSearchWords([
+        ...topic.keywords,
+        topic.title,
+        setting ? setting.title : ""
+    ].join(" "));
+
+    const weakWords = getSearchWords([
+        topic.text,
+        setting ? setting.description : "",
+        setting ? setting.explanation : ""
+    ].join(" "));
+
+    return queryWords.reduce((score, queryWord) => {
+        if (strongWords.some(word => wordsMatch(queryWord, word))) return score + 2;
+        if (weakWords.some(word => wordsMatch(queryWord, word))) return score + 1;
+        return score;
+    }, 0);
+}
 
 function renderHelpResults(query = "") {
     const container = document.getElementById("help-results");
 
-    const search = query.trim().toLowerCase();
+    const queryWords = getSearchWords(query)
+        .filter(word => !stopWords.has(word));
 
-    const results = search
-        ? helpTopics.filter(topic =>
-            topic.keywords.some(keyword =>
-                keyword.includes(search) ||
-                search.includes(keyword)
-            ) ||
-            topic.title.toLowerCase().includes(search)
-        )
-        : helpTopics;
+    const results = queryWords.length === 0
+        ? helpTopics
+        : helpTopics
+            .map(topic => ({ topic, score: scoreTopic(topic, queryWords) }))
+            .filter(result => result.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .map(result => result.topic);
 
     if (results.length === 0) {
         container.innerHTML = `
             <div class="info-card">
                 <p>
-                    Vi fandt ikke en forklaring. Prøv at søge med andre ord.
+                    Vi fandt ikke en forklaring. Prøv at søge med andre ord,
+                    f.eks. "story", "likes" eller "privat".
                 </p>
             </div>
         `;
         return;
     }
 
-    container.innerHTML = results.map(topic => `
+    /* Results with a linked setting are buttons that open it */
+    container.innerHTML = results.map(topic => topic.setting ? `
+        <button type="button"
+                class="help-result help-result-link"
+                data-open-setting="${topic.setting}">
+            <strong class="help-title">${topic.title}</strong>
+            <span class="help-text">${topic.text}</span>
+            <span class="help-link">Gå til indstillingen ›</span>
+        </button>
+    ` : `
         <div class="help-result">
-            <h3>${topic.title}</h3>
-            <p>${topic.text}</p>
+            <strong class="help-title">${topic.title}</strong>
+            <span class="help-text">${topic.text}</span>
         </div>
     `).join("");
 }
@@ -560,6 +847,7 @@ function initialisePrototype() {
 
     renderSettings();
     setupSettings();
+    setupSettingLinks(); 
 
     updateSummary();
 
@@ -567,6 +855,9 @@ function initialisePrototype() {
     renderProfilePreview();
 
     renderTip();
+
+    renderScenario();    
+    setupScenarios();    
 
     setupSearch();
     renderHelpResults();
