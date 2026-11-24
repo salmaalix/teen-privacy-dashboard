@@ -41,20 +41,38 @@
                 <span class="prototype">Testprofil</span>
             </section>
 
-            <!-- Privacy status -->
+            <!-- Privacy status: the most important thing first -->
             <section class="section">
                 <div class="status-card">
                     <span class="status-icon"
+                          id="profile-status-icon"
                           data-icon="lock"></span>
 
                     <div class="status-content">
                         <h3>Din profil</h3>
                         <p id="profile-status">Privat profil</p>
-
-                        <p class="status-description">
-                            Se, hvem der kan se dine opslag og profiloplysninger.
-                        </p>
+                        <p id="profile-who" class="status-description"></p>
                     </div>
+                </div>
+            </section>
+
+            <!-- Summary -->
+            <section class="section">
+                <h2>
+                    <span class="section-icon"
+                          data-icon="eye"></span>
+                    Mit overblik
+                </h2>
+
+                <div class="summary-card">
+                    <p id="summary-text"> Her er dine valgte indstillinger.</p>
+                    <div id="summary-chips"
+                         class="chips"></div>
+
+                    <p class="status-legend">
+                        <span class="legend-dot safe"></span> Mere privat
+                        <span class="legend-dot open"></span> Flere kan se det
+                    </p>
                 </div>
             </section>
 
@@ -73,9 +91,7 @@
                               data-icon="eye"></span>
                         <span class="nav-content">
                             <strong>Hvem kan se mig?</strong>
-                            <small>
-                                Se hvad andre kan finde ud af om dig
-                            </small>
+                            <small>Profil, placering, stories og tags</small>
                         </span>
                         <span class="nav-arrow"
                               aria-hidden="true">›</span>
@@ -89,7 +105,24 @@
                               data-icon="heart"></span>
                         <span class="nav-content">
                             <strong>Min aktivitet</strong>
-                            <small> Likes, aktivitet og interaktioner </small>
+                            <small>Hvem kan se dine likes, og når du er online</small>
+                        </span>
+
+                        <span class="nav-arrow"
+                              aria-hidden="true">›</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="nav-item"
+                        data-screen="family-screen">
+
+                        <span class="nav-icon"
+                              data-icon="users"></span>
+
+                        <span class="nav-content">
+                            <strong>Forældre og data</strong>
+                            <small>Hvad kan dine forældre og Instagram se?</small>
                         </span>
 
                         <span class="nav-arrow"
@@ -105,8 +138,8 @@
                               data-icon="settings"></span>
 
                         <span class="nav-content">
-                            <strong>Privatlivsindstillinger</strong>
-                            <small> Find og ændr dine indstillinger </small>
+                            <strong>Alle indstillinger</strong>
+                            <small>Alle dine privatlivsvalg samlet ét sted</small>
                         </span>
 
                         <span class="nav-arrow"
@@ -123,7 +156,7 @@
 
                         <span class="nav-content">
                             <strong>Hjælp og forklaringer</strong>
-                            <small> Forstå hvad indstillingerne betyder </small>
+                            <small>Søg med dine egne ord</small>
                         </span>
 
                         <span class="nav-arrow"
@@ -131,21 +164,6 @@
                     </button>
 
                 </nav>
-            </section>
-
-            <!-- Summary -->
-            <section class="section">
-                <h2>
-                    <span class="section-icon"
-                          data-icon="eye"></span>
-                    Mit overblik
-                </h2>
-
-                <div class="summary-card">
-                    <p id="summary-text"> Her er dine valgte indstillinger.</p>
-                    <div id="summary-chips"
-                         class="chips"></div>
-                </div>
             </section>
 
             <!-- Contextual privacy scenarios ("Prøv en situation") -->
@@ -170,23 +188,31 @@
         <!-- VISIBILITY SCREEN -->
         <div id="visibility-screen" class="screen" hidden>
 
+            <!-- Visibility settings (most important first) -->
             <section class="section">
-                <h2>Hvem kan se mig?</h2>
-                <p class="subheading"> Få overblik over, hvilke oplysninger andre kan se på din profil.
-                </p>
 
-                <!-- Audience preview -->
+                <h2>Hvem kan se mig?</h2>
+
+                <p class="subheading">
+                    De vigtigste valg står øverst. Tryk på et valg for at ændre det.</p>
+
+                <div id="visibility-settings"
+                     class="settings-card"></div>
+
+            </section>
+
+            <!-- Audience preview -->
+            <section class="section">
                 <div class="preview-card">
                     <h3>Se din profil som andre</h3>
-                    <p> Vælg en person for at undersøge, hvad de kan se. </p>
+                    <p> Vælg en person for at se, hvad de kan se. </p>
 
                     <label for="audience-select"> Hvem vil du se din profil som?</label>
 
                     <select id="audience-select">
-                        <option value="stranger"> En person, der ikke følger mig </option>
-
-                        <option value="follower"> En godkendt følger </option>
-                        <option value="close-friend"> En nær ven </option>
+                        <option value="stranger">Alex – en fremmed, der ikke følger dig</option>
+                        <option value="follower">Jonas – en følger, I følger hinanden</option>
+                        <option value="close-friend">Sofia – en nær ven</option>
                     </select>
 
                     <div id="profile-preview"
@@ -196,20 +222,6 @@
 
                     <p class="preview-disclaimer">Dette er en visning baseret på testprofilens indstillinger. </p>
                 </div>
-
-            </section>
-
-            <!-- Visibility settings -->
-            <section class="section">
-
-                <h2>Dine synlighedsindstillinger</h2>
-
-                <p class="subheading">
-                    Tryk på en indstilling for at læse mere eller ændre den. </p>
-
-                <div id="visibility-settings"
-                     class="settings-card"></div>
-
             </section>
         </div>
 
@@ -221,12 +233,12 @@
 
                 <h2>Min aktivitet</h2>
                 <p class="subheading">
-                    Undersøg, hvem der kan se dine aktiviteter og interaktioner.</p>
+                    Bestem hvem der kan se, hvad du liker, og hvornår du er online.</p>
 
                 <div class="info-card">
                     <span class="info-icon"
                           data-icon="lightbulb"></span>
-                    <p> Dine likes og interaktioner kan være synlige for andre afhængigt af aktiviteten og Instagrams funktioner.</p>
+                    <p>Likes på almindelige opslag kan altid ses af dem, der kan se opslaget. Her kan du styre, hvem der ser dine likes på reels.</p>
                 </div>
 
                 <div id="activity-settings"
@@ -237,12 +249,77 @@
         </div>
 
 
+        <!-- FAMILY AND DATA SCREEN -->
+        <div id="family-screen" class="screen" hidden>
+
+            <section class="section">
+                <h2>Hvad kan dine forældre se?</h2>
+                <p class="subheading">
+                    Gælder kun, hvis du og en forælder har sat tilsyn op på Instagram.
+                </p>
+
+                <div class="access-card">
+                    <h3 class="access-heading can">
+                        <span data-icon="check"></span> Det kan de se
+                    </h3>
+                    <ul class="access-list">
+                        <li>Hvem du følger, og hvem der følger dig</li>
+                        <li>Hvor lang tid du bruger på Instagram</li>
+                        <li>Hvem du har skrevet med den sidste uge</li>
+                        <li>Hvem du deler din placering med på kortet</li>
+                    </ul>
+
+                    <h3 class="access-heading cannot">
+                        <span data-icon="x"></span> Det kan de IKKE se
+                    </h3>
+                    <ul class="access-list">
+                        <li>Hvad du skriver i dine beskeder</li>
+                        <li>Hvor du er – medmindre du selv deler det med dem</li>
+                    </ul>
+
+                    <p class="access-note">
+                        Tilsyn kræver, at både du og din forælder siger ja.
+                        Forenklet oversigt – funktionerne kan ændre sig.
+                    </p>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2>Hvad ved Instagram om dig?</h2>
+                <p class="subheading">Kort forklaret.</p>
+
+                <ul class="data-list">
+                    <li>
+                        <strong>Din placering</strong>
+                        Bruges bl.a. til at beskytte din konto og til at vise annoncer.
+                    </li>
+                    <li>
+                        <strong>Det du liker og ser</strong>
+                        Bruges til at vælge, hvad du får vist – også annoncer.
+                    </li>
+                    <li>
+                        <strong>Ryd søgehistorik</strong>
+                        Sletter dine tidligere søgninger. Dine opslag og likes bliver ikke slettet.
+                    </li>
+                    <li>
+                        <strong>Download dine data</strong>
+                        Du kan få en kopi af det, Instagram har gemt om dig, via Kontocenter.
+                    </li>
+                    <li>
+                        <strong>Hvem får dine data?</strong>
+                        Det beskriver Meta i sin privatlivspolitik.
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+
         <!-- SETTINGS SCREEN -->
         <div id="settings-screen" class="screen" hidden>
 
             <section class="section">
 
-                <h2>Privatlivsindstillinger</h2>
+                <h2>Alle indstillinger</h2>
 
                 <p class="subheading"> Her har vi samlet dine privatlivsindstillinger ét sted.
                 </p>
@@ -298,5 +375,36 @@
             </p>
         </footer>
     </main>
+
+    <!-- "Se alle": list of everyone who can see something -->
+    <div id="people-sheet" class="sheet-backdrop" hidden>
+        <div class="sheet"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="sheet-title">
+
+            <div class="sheet-header">
+                <h2 id="sheet-title">Hvem kan se det?</h2>
+                <button type="button"
+                        class="sheet-close"
+                        data-close-sheet
+                        aria-label="Luk">
+                    <span data-icon="x"></span>
+                </button>
+            </div>
+
+            <p id="sheet-subtitle" class="sheet-subtitle"></p>
+
+            <input type="search"
+                   id="sheet-search"
+                   class="people-search"
+                   placeholder="Søg efter et navn…"
+                   aria-label="Søg efter et navn"
+                   autocomplete="off">
+
+            <ul id="sheet-list" class="sheet-list"></ul>
+        </div>
+    </div>
+
 </body>
 </html>

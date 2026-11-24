@@ -1,40 +1,78 @@
 "use strict";
 
-/*TEST PROFILE AND PRIVACY SETTINGS*/
+
+/* Builds a realistic list of test names.
+   The first six are "best friends / recent contacts" and are
+   shown first as suggestions; the rest get a last-name initial. */
+const firstNames = [ 
+    "Safiya", "Emil", "Anna", "Jonas", "Maja", "Oliver", "Freja", "William",
+    "Ida", "Noah", "Clara", "Leyla", "Musa", "Victor", "Alma", "Oscar",
+    "Karla", "Carl", "Laura", "Malthe", "Josefine", "Magnus", "Emma", "Elias",
+    "Ahmad", "Frederik", "Mathilde", "August", "Liva", "Alfred"
+];
+
+
+function makeTestPeople(count) {
+    const names = firstNames.slice(0, 6);
+    const initials = "ABCDEFGHJKLMNPRSTV";
+
+    for (let i = 0; names.length < count; i++) {
+        const first = firstNames[i % firstNames.length];
+        const initial = initials[Math.floor(i / firstNames.length) % initials.length];
+        names.push(`${first} ${initial}.`);
+    }
+
+    return names;
+}
+
+/* People in the test profile, used to show real names
+   instead of only "Til/Fra" */
+const allFollowers = makeTestPeople(214);
+
+const people = {
+    followers: allFollowers,
+    mutuals: allFollowers.slice(0, 86),   // follow each other
+    closeFriends: ["Anna", "Emil", "Safiya"],
+    followersCount: allFollowers.length
+};
 
 const privacyState = {
     privateAccount: true,
+    locationAudience: "none",
+    locationSelected: ["Sa"],
     storyAudience: "followers",
-    closeFriends: ["Anna", "Emil", "Sofia"],
+    storyHiddenFrom: ["Jonas"],
+    tags: "following",
+    approveTags: false,
     activityStatus: true,
-    likes: "visible", 
-    tags: "following"
+    likes: "mutuals"
 };
-
 
 const audiences = {
     stranger: {
         name: "Alex",
-        relationship: "Følger dig ikke"
+        relationship: "Følger dig ikke",
+        follower: false
     },
     follower: {
-        name: "Emil",
-        relationship: "Godkendt følger"
+        name: "Jonas",
+        relationship: "Godkendt følger – I følger hinanden",
+        follower: true
     },
     "close-friend": {
-        name: "Sofia",
-        relationship: "Godkendt følger og nær ven"
+        name: "Safiya",
+        relationship: "Godkendt følger og nær ven",
+        follower: true
     }
 };
 
-
-/*  ICONS*/
 
 
 
 const iconPaths = {
     shield: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/> `,
     lock: `<rect x="5" y="10" width="14" height="11" rx="2"/> <path d="M8 10V7a4 4 0 0 1 8 0v3"/> `,
+    unlock: `<rect x="5" y="10" width="14" height="11" rx="2"/> <path d="M8 10V7a4 4 0 0 1 7.5-2"/>`,
     eye: `<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/> <circle cx="12" cy="12" r="3"/> `,
     heart: `<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>`,
     settings: `<circle cx="12" cy="12" r="3"/> <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.8 2.8-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.56V21h-4v-.04A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.8-2.8.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1H3v-4h.04A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88L4.2 7.06l2.8-2.8.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.56V3h4v.04A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.8 2.8-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.56 1H21v4h-.04A1.7 1.7 0 0 0 19.4 15z"/>`,
@@ -44,7 +82,11 @@ const iconPaths = {
     users: `<circle cx="9" cy="8" r="3"/> <path d="M3 20v-2a6 6 0 0 1 12 0v2"/> <path d="M17 5a3 3 0 0 1 0 6"/> <path d="M19 20v-2a5 5 0 0 0-3-4.6"/>`,
     clock: `<circle cx="12" cy="12" r="9"/> <path d="M12 7v5l3 2"/>`,
     tag: `<path d="M3 3h9l9 9-9 9-9-9z"/> <circle cx="8" cy="8" r="1"/>`,
-    check: `<path d="m5 12 4 4L19 6"/>`
+    check: `<path d="m5 12 4 4L19 6"/>`,
+    x: `<path d="M18 6 6 18M6 6l12 12"/>`,
+    plus: `<path d="M12 5v14M5 12h14"/>`,
+    "map-pin": `<path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0z"/> <circle cx="12" cy="10" r="3"/>`,
+    "user-plus": `<circle cx="9" cy="8" r="3"/> <path d="M3 20v-2a6 6 0 0 1 12 0v2"/> <path d="M19 8v6M16 11h6"/>`
 };
 
 function icon(name, size = 20) {
@@ -67,23 +109,60 @@ function icon(name, size = 20) {
 
 function renderIcons() {
     document.querySelectorAll("[data-icon]").forEach(element => {
-        const name = element.dataset.icon;
-        element.innerHTML = icon(name);
+        element.innerHTML = icon(element.dataset.icon);
     });
 }
 
 
-/* SCREEN NAVIGATION*/
+
+/* ["Anna","Emil","Safiya","Jonas"] -> "Anna, Emil og 2 andre" */
+function listNames(names, max = 3) {
+    if (names.length === 0) return "ingen";
+    if (names.length === 1) return names[0];
+
+    if (names.length <= max) {
+        return names.slice(0, -1).join(", ") + " og " + names[names.length - 1];
+    }
+
+    const shown = names.slice(0, max - 1).join(", ");
+    return `${shown} og ${names.length - (max - 1)} andre`;
+}
+
+/* Text typed by the user must be escaped before it is put into
+   HTML - otherwise typed HTML/script would run (XSS). */
+function escapeHTML(text) {
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+/* Radio values are strings - turn "true"/"false" back into booleans */
+function parseValue(value) {
+    if (value === "true") return true;
+    if (value === "false") return false;
+    return value;
+}
+
+function findSetting(id) {
+    return settingsData.find(setting => setting.id === id);
+}
+
+
+/* ===================================================
+   4. SCREEN NAVIGATION
+   =================================================== */
 
 const screenTitles = {
     "home-screen": "Privatliv",
     "visibility-screen": "Hvem kan se mig?",
     "activity-screen": "Min aktivitet",
-    "settings-screen": "Privatlivsindstillinger",
+    "family-screen": "Forældre og data",
+    "settings-screen": "Alle indstillinger",
     "help-screen": "Hjælp"
 };
-
-let currentScreen = "home-screen";
 
 function showScreen(screenId) {
     const target = document.getElementById(screenId);
@@ -98,8 +177,6 @@ function showScreen(screenId) {
         screen.classList.toggle("active", isActive);
         screen.hidden = !isActive;
     });
-
-    currentScreen = screenId;
 
     document.getElementById("page-title").textContent =
         screenTitles[screenId];
@@ -124,103 +201,340 @@ function setupNavigation() {
 }
 
 
-/* PRIVACY SETTINGS DATA */
-
 
 const settingsData = [
     {
         id: "privateAccount",
         title: "Privat profil",
-        description: "Bestem hvem der kan se dine opslag.",
+        description: "Bestem hvem der kan se dine opslag og stories.",
         explanation:
             "Når din profil er privat, skal du godkende nye følgere. " +
-            "Godkendte følgere kan se dine opslag. " +
-            "Nogle profiloplysninger er stadig offentlige.",
+            "Dit navn, profilbillede og bio kan alle stadig se.",
         icon: "lock",
+        chipLabel: "Profil",
         options: [
-            { value: "false", label: "Offentlig" },
-            { value: "true", label: "Privat" }
+            { value: "true", label: "Privat", short: "Godkendte følgere", safe: true },
+            { value: "false", label: "Offentlig", short: "Alle" }
         ],
-        category: "visibility"
+        category: "visibility",
+        viewers: () => privacyState.privateAccount ? people.followers : null,
+        who: () => privacyState.privateAccount
+            ? `Kun dine ${people.followersCount} godkendte følgere kan se dine opslag.`
+            : "Alle på Instagram kan se dine opslag – også folk, du ikke kender."
+    },
+
+    {
+        id: "locationAudience",
+        title: "Hvem kan se, hvor du er?",
+        description: "Del din placering med venner på Instagram-kortet.",
+        explanation:
+            "Hvis du deler, kan de valgte personer se, hvor du sidst brugte Instagram. " +
+            "Det er slået fra, indtil du selv slår det til.",
+        icon: "map-pin",
+        chipLabel: "Placering",
+        options: [
+            { value: "none", label: "Ingen", short: "Deles ikke", safe: true },
+            { value: "close", label: "Nære venner", safe: true },
+            { value: "selected", label: "Kun udvalgte", safe: true },
+            { value: "friends", label: "Venner (I følger hinanden)", short: "Venner" }
+        ],
+        picker: () => privacyState.locationAudience === "selected"
+            ? {
+                key: "locationSelected",
+                label: "Vælg hvem der må se, hvor du er:",
+                people: people.mutuals
+            }
+            : null,
+        category: "visibility",
+        viewers: () => locationViewers(),
+        who: () => {
+            const viewers = locationViewers();
+
+            if (privacyState.locationAudience === "selected" && viewers.length === 0) {
+                return "Ingen – du har ikke valgt nogen endnu.";
+            }
+            if (viewers.length === 0) return "Ingen kan se, hvor du er.";
+            if (privacyState.locationAudience === "friends") {
+                return `Dine ${viewers.length} venner kan se, hvor du sidst brugte appen.`;
+            }
+            return `${listNames(viewers)} kan se, hvor du sidst brugte appen.`;
+        }
     },
 
     {
         id: "storyAudience",
-        title: "Stories og nære venner",
-        description: "Bestem hvem du deler dine stories med.",
+        title: "Hvem kan se dine stories?",
+        description: "Vælg mellem alle følgere eller kun nære venner.",
         explanation:
-            "Du kan dele stories med dine almindelige " + "story-modtagere eller kun med Nære venner. " + "Du kan også skjule din story for bestemte personer.",
+            "Du kan også altid skjule dine stories for bestemte personer. " +
+            "De får ikke besked om det.",
         icon: "users",
+        chipLabel: "Story",
         options: [
-            { value: "followers", label: "Almindelig story" },
-            { value: "close", label: "Nære venner" }
+            { value: "followers", label: "Alle følgere" },
+            { value: "close", label: "Nære venner", safe: true }
         ],
-        category: "visibility"
-    },
+        picker: () => ({
+            key: "storyHiddenFrom",
+            label: "Skjul altid dine stories for:",
+            people: people.followers
+        }),
+        category: "visibility",
+        viewers: () => storyViewers(),
+        who: () => {
+            const hidden = privacyState.storyHiddenFrom;
+            const except = hidden.length > 0 ? ` undtagen ${listNames(hidden)}` : "";
 
-    {
-        id: "activityStatus",
-        title: "Aktivitetsstatus",
-        description: "Bestem om andre kan se, når du er aktiv.",
-        explanation:"Hvis aktivitetsstatus er slået til, kan relevante " +"kontakter se, hvornår du er aktiv eller sidst var aktiv. " +"Hvis du slår den fra, kan du heller ikke se andres status.",
-        icon: "clock",
-        options: [
-            { value: "true", label: "Synlig" },
-            { value: "false", label: "Skjult" }
-        ],
-        category: "activity"
-    },
+            if (privacyState.storyAudience === "close") {
+                return `Kun ${listNames(storyViewers())} kan se dine stories.`;
+            }
 
-    /* Likes setting, so the like-scenario and search have a setting to open */
-    {
-        id: "likes",
-        title: "Likes og aktivitet",
-        description: "Få overblik over hvem der kan se dine likes og din aktivitet.",
-        explanation:
-            "Noget af din aktivitet kan være synlig for andre, " +
-            "f.eks. hvem du følger, hvad du liker og hvilke kommentarer du skriver. " +
-            "Der findes ikke én samlet indstilling, der skjuler alle dine likes.",
-        icon: "heart",
-        options: [
-            { value: "visible", label: "Synlig for andre" },
-            { value: "limited", label: "Begrænset synlighed" }
-        ],
-        category: "activity"
+            return privacyState.privateAccount
+                ? `Alle dine ${people.followersCount} følgere${except} kan se dine stories.`
+                : `Alle på Instagram${except} kan se dine stories.`;
+        }
     },
 
     {
         id: "tags",
-        title: "Tags og omtaler",
-        description: "Bestem hvem der må omtale dig.",
+        title: "Hvem må tagge dig?",
+        description: "Bestem hvem der må tagge dig i opslag.",
         explanation:
-            "Du kan begrænse, hvem der må omtale dig. " +"Instagram har også separate indstillinger for tagging.",
+            "Når nogen tagger dig, kan deres følgere trykke sig videre til din profil.",
         icon: "tag",
+        chipLabel: "Tags",
         options: [
             { value: "everyone", label: "Alle" },
-            { value: "following", label: "Personer jeg følger" },
-            { value: "none", label: "Ingen" }
+            { value: "following", label: "Personer du følger", safe: true },
+            { value: "none", label: "Ingen", safe: true }
         ],
-        category: "visibility"
+        category: "visibility",
+        who: () => ({
+            everyone: "Alle kan tagge dig.",
+            following: "Kun personer, du følger, kan tagge dig.",
+            none: "Ingen kan tagge dig."
+        })[privacyState.tags]
+    },
+
+    {
+        id: "approveTags",
+        title: "Godkend tags før de vises",
+        description: "Vælg selv, hvilke tags der vises på din profil.",
+        explanation:
+            "Når det er slået til, kommer nye tags først på en liste, hvor du kan sige ja eller nej. " +
+            "Du kan altid skjule et tag fra din profil eller fjerne dit navn fra opslaget.",
+        icon: "check",
+        options: [
+            { value: "true", label: "Til", safe: true },
+            { value: "false", label: "Fra" }
+        ],
+        category: "visibility",
+        who: () => privacyState.approveTags
+            ? "Opslag, du er tagget i, vises først på din profil, når du har godkendt dem."
+            : "Opslag, du er tagget i, vises automatisk på din profil."
+    },
+
+    {
+        id: "activityStatus",
+        title: "Vis når du er online",
+        description: "Bestem om andre kan se, at du er aktiv.",
+        explanation:
+            "Hvis du slår det fra, kan du heller ikke se, når andre er online.",
+        icon: "clock",
+        chipLabel: "Online",
+        options: [
+            { value: "true", label: "Til", short: "Synlig" },
+            { value: "false", label: "Fra", short: "Skjult", safe: true }
+        ],
+        category: "activity",
+        who: () => privacyState.activityStatus
+            ? "Personer du følger, eller har skrevet med, kan se, når du er online."
+            : "Ingen kan se, når du er online."
+    },
+
+    {
+        id: "likes",
+        title: "Likes og kommentarer på reels",
+        description: "Bestem om dine venner kan se, hvilke reels du liker.",
+        explanation:
+            "Instagram viser dine likes og kommentarer i fanen Venner under Reels. " +
+            "Her kan du vælge, hvem der ser dem.",
+        icon: "heart",
+        chipLabel: "Likes",
+        options: [
+            { value: "mutuals", label: "Følgere du følger tilbage", short: "Synlige for venner" },
+            { value: "none", label: "Ingen", short: "Skjult", safe: true }
+        ],
+        category: "activity",
+        viewers: () => privacyState.likes === "mutuals" ? people.mutuals : [],
+        who: () => privacyState.likes === "mutuals"
+            ? `Dine ${people.mutuals.length} venner (I følger hinanden) kan se de reels, du liker og kommenterer.`
+            : "Ingen kan se dine likes på reels i fanen Venner."
     }
 ];
 
+/* Who can see the stories right now? (null = everyone on Instagram) */
+function storyViewers() {
+    const hidden = privacyState.storyHiddenFrom;
 
-/*  RENDER SETTINGS*/
+    const base = privacyState.storyAudience === "close"
+        ? people.closeFriends
+        : privacyState.privateAccount ? people.followers : null;
+
+    return base ? base.filter(name => !hidden.includes(name)) : null;
+}
+
+/* Who can see the location right now? */
+function locationViewers() {
+    switch (privacyState.locationAudience) {
+        case "friends": return people.mutuals;
+        case "close": return people.closeFriends;
+        case "selected": return privacyState.locationSelected;
+        default: return [];
+    }
+}
+
+
+
 
 let expandedSetting = null;
 
-function getSettingLabel(setting) {
+function getCurrentOption(setting) {
     const currentValue = String(privacyState[setting.id]);
+    return setting.options.find(option => option.value === currentValue);
+}
 
-    const option = setting.options.find(
-        option => option.value === currentValue
+function getSettingLabel(setting) {
+    const option = getCurrentOption(setting);
+    return option ? option.label : String(privacyState[setting.id]);
+}
+
+function getStatusClass(setting) {
+    const option = getCurrentOption(setting);
+    return option && option.safe ? "status-safe" : "status-open";
+}
+
+/* "People picker" with search - Works for 5 or 500 people:
+   - chosen people are shown as removable chips at the top
+   - without a search: a few suggestions (best friends / recent)
+   - with a search: matching names */
+
+const SUGGESTION_COUNT = 6;
+const MAX_RESULTS = 8;
+const pickerQueries = {}; // remembers what was typed in each picker
+
+function filterPeople(names, query) {
+    const search = normalizeSearchText(query).trim();
+
+    if (!search) {
+        return { shown: names.slice(0, SUGGESTION_COUNT), more: 0 };
+    }
+
+    const matches = names.filter(name =>
+        normalizeSearchText(name).includes(search)
     );
 
-    return option ? option.label : currentValue;
+    return {
+        shown: matches.slice(0, MAX_RESULTS),
+        more: Math.max(0, matches.length - MAX_RESULTS)
+    };
+}
+
+function personRowHTML(key, name, isChosen) {
+    return `
+        <li>
+            <button type="button"
+                    class="person-row"
+                    data-toggle-person="${key}"
+                    data-person="${name}"
+                    aria-pressed="${isChosen}">
+                <span class="avatar" aria-hidden="true">${name[0]}</span>
+                <span class="person-name">${name}</span>
+                <span class="row-check" aria-hidden="true">
+                    ${icon(isChosen ? "check" : "plus", 16)}
+                </span>
+            </button>
+        </li>
+    `;
+}
+
+function pickerResultsHTML(picker) {
+    const query = pickerQueries[picker.key] || "";
+    const chosen = privacyState[picker.key];
+    const { shown, more } = filterPeople(picker.people, query);
+
+    if (shown.length === 0) {
+        return `<li class="people-empty">Ingen hedder "${escapeHTML(query)}".</li>`;
+    }
+
+    return `
+        ${shown.map(name => personRowHTML(picker.key, name, chosen.includes(name))).join("")}
+        ${more > 0 ? `<li class="people-empty">og ${more} flere – skriv mere af navnet</li>` : ""}
+    `;
+}
+
+function createPickerHTML(picker) {
+    const chosen = privacyState[picker.key];
+    const query = pickerQueries[picker.key] || "";
+
+    return `
+        <div class="people-picker" data-picker="${picker.key}">
+            <p class="people-picker-label">${picker.label}</p>
+
+            ${chosen.length > 0 ? `
+                <div class="people-chips" aria-label="Valgte personer">
+                    ${chosen.map(name => `
+                        <button type="button"
+                                class="person-chip"
+                                data-toggle-person="${picker.key}"
+                                data-person="${name}"
+                                aria-pressed="true"
+                                aria-label="Fjern ${name}">
+                            <span class="avatar" aria-hidden="true">${name[0]}</span>
+                            ${name}
+                            ${icon("x", 13)}
+                        </button>
+                    `).join("")}
+                </div>
+            ` : `<p class="people-none">Du har ikke valgt nogen endnu.</p>`}
+
+            <input type="search"
+                   class="people-search"
+                   data-picker-search="${picker.key}"
+                   value="${escapeHTML(query)}"
+                   placeholder="Søg blandt ${picker.people.length} personer…"
+                   aria-label="Søg efter en person"
+                   autocomplete="off">
+
+            <p class="people-results-label" data-picker-label="${picker.key}">
+                ${query ? "Resultater" : "Forslag – dem du skriver mest med"}
+            </p>
+
+            <ul class="people-results" data-picker-results="${picker.key}">
+                ${pickerResultsHTML(picker)}
+            </ul>
+        </div>
+    `;
+}
+
+/* "Se alle" button, only when there are more people than we name */
+function seeAllButtonHTML(setting) {
+    const viewers = setting.viewers ? setting.viewers() : null;
+
+    if (!viewers || viewers.length <= 3) return "";
+
+    return `
+        <button type="button"
+                class="see-all"
+                data-see-all="${setting.id}">
+            Se alle (${viewers.length})
+        </button>
+    `;
 }
 
 function createSettingHTML(setting) {
     const expanded = expandedSetting === setting.id;
+    const picker = setting.picker ? setting.picker() : null;
 
     return `
         <div class="setting-item">
@@ -230,6 +544,8 @@ function createSettingHTML(setting) {
                 class="setting-button"
                 data-expand="${setting.id}"
                 aria-expanded="${expanded}">
+
+                <span class="setting-icon">${icon(setting.icon, 18)}</span>
 
                 <span class="setting-info">
                     <strong class="setting-title">
@@ -242,12 +558,20 @@ function createSettingHTML(setting) {
                 </span>
 
                 <span class="setting-value">
-                    ${getSettingLabel(setting)}
-                    <span aria-hidden="true">
+                    <span class="status-pill ${getStatusClass(setting)}">
+                        ${getSettingLabel(setting)}
+                    </span>
+                    <span class="chevron" aria-hidden="true">
                         ${expanded ? "⌃" : "›"}
                     </span>
                 </span>
             </button>
+
+            <div class="setting-who">
+                ${icon("eye", 14)}
+                <span>${setting.who()}</span>
+                ${seeAllButtonHTML(setting)}
+            </div>
 
             ${expanded ? `
                 <div class="setting-details">
@@ -275,6 +599,8 @@ function createSettingHTML(setting) {
                         `).join("")}
 
                     </fieldset>
+
+                    ${picker ? createPickerHTML(picker) : ""}
                 </div>
             ` : ""}
 
@@ -283,29 +609,62 @@ function createSettingHTML(setting) {
 }
 
 function renderSettings() {
-    const allContainer = document.getElementById("settings");
-    const visibilityContainer =
-        document.getElementById("visibility-settings");
-    const activityContainer =
-        document.getElementById("activity-settings");
-
-    allContainer.innerHTML =
+    document.getElementById("settings").innerHTML =
         settingsData.map(createSettingHTML).join("");
 
-    visibilityContainer.innerHTML =
+    document.getElementById("visibility-settings").innerHTML =
         settingsData
             .filter(setting => setting.category === "visibility")
             .map(createSettingHTML)
             .join("");
 
-    activityContainer.innerHTML =
+    document.getElementById("activity-settings").innerHTML =
         settingsData
             .filter(setting => setting.category === "activity")
             .map(createSettingHTML)
             .join("");
 }
 
+/* Re-drawing replaces the HTML, so the element the user was
+   using (a search field or a person) loses focus. These two
+   functions put the focus back in the same place. */
+function rememberFocus() {
+    const active = document.activeElement;
+
+    if (active && active.dataset.pickerSearch) {
+        return `[data-picker-search="${active.dataset.pickerSearch}"]`;
+    }
+    if (active && active.dataset.togglePerson) {
+        return `[data-picker-search="${active.dataset.togglePerson}"]`;
+    }
+    return null;
+}
+
+function restoreFocus(selector) {
+    if (!selector) return;
+
+    const element = document.querySelector(`.screen.active ${selector}`);
+
+    if (element) {
+        element.focus({ preventScroll: true });
+        element.setSelectionRange(element.value.length, element.value.length);
+    }
+}
+
+/* Re-draw everything that depends on the settings */
+function refreshAll() {
+    const focus = rememberFocus();
+
+    renderSettings();
+    updateSummary();
+    renderProfilePreview();
+    renderScenario();
+
+    restoreFocus(focus);
+}
+
 function setupSettings() {
+    /* open / close a setting */
     document.addEventListener("click", event => {
         const button = event.target.closest("[data-expand]");
 
@@ -318,6 +677,7 @@ function setupSettings() {
         renderSettings();
     });
 
+    /* choose an option */
     document.addEventListener("change", event => {
         const input = event.target;
 
@@ -329,26 +689,119 @@ function setupSettings() {
 
         if (!(id in privacyState)) return;
 
-        if (input.value === "true") {
-            privacyState[id] = true;
-        } else if (input.value === "false") {
-            privacyState[id] = false;
-        } else {
-            privacyState[id] = input.value;
-        }
+        privacyState[id] = parseValue(input.value);
 
-        renderSettings();
-        updateSummary();
-        renderProfilePreview();
-        renderScenario(); 
+        refreshAll();
+    });
+
+    /* add / remove a person in a people picker */
+    document.addEventListener("click", event => {
+        const chip = event.target.closest("[data-toggle-person]");
+
+        if (!chip) return;
+
+        const key = chip.dataset.togglePerson;
+        const name = chip.dataset.person;
+        const list = privacyState[key];
+
+        privacyState[key] = list.includes(name)
+            ? list.filter(person => person !== name)
+            : [...list, name];
+
+        refreshAll();
+    });
+
+    /* search in a people picker - only the result list is re-drawn,
+       so the user can keep typing */
+    document.addEventListener("input", event => {
+        const input = event.target;
+
+        if (!input.matches("[data-picker-search]")) return;
+
+        const key = input.dataset.pickerSearch;
+        const pickerElement = input.closest("[data-picker]");
+        const setting = settingsData.find(s => s.picker && s.picker()?.key === key);
+
+        pickerQueries[key] = input.value;
+
+        pickerElement.querySelector("[data-picker-results]").innerHTML =
+            pickerResultsHTML(setting.picker());
+
+        pickerElement.querySelector("[data-picker-label]").textContent =
+            input.value ? "Resultater" : "Forslag – dem du skriver mest med";
     });
 }
 
 
-/* GO DIRECTLY TO A SETTING
-   Used by the overview chips, the scenarios and the search results.
-   Finds the screen the setting lives on, opens that screen,
-   expands the setting and scrolls to it. */
+let sheetSetting = null;
+let sheetTrigger = null; // the button that opened the list, gets focus back
+
+function renderPeopleSheet() {
+    const setting = findSetting(sheetSetting);
+    const viewers = setting.viewers() || [];
+    const query = document.getElementById("sheet-search").value;
+
+    const search = normalizeSearchText(query).trim();
+    const shown = search
+        ? viewers.filter(name => normalizeSearchText(name).includes(search))
+        : viewers;
+
+    document.getElementById("sheet-title").textContent = setting.title;
+    document.getElementById("sheet-subtitle").textContent =
+        `${viewers.length} personer kan se det lige nu`;
+
+    document.getElementById("sheet-list").innerHTML = shown.length > 0
+        ? shown.map(name => `
+            <li>
+                <span class="avatar" aria-hidden="true">${name[0]}</span>
+                ${name}
+            </li>
+        `).join("")
+        : `<li class="people-empty">Ingen hedder "${escapeHTML(query)}".</li>`;
+}
+
+function openPeopleSheet(settingId, trigger) {
+    sheetSetting = settingId;
+    sheetTrigger = trigger;
+
+    document.getElementById("sheet-search").value = "";
+    renderPeopleSheet();
+
+    document.getElementById("people-sheet").hidden = false;
+    document.getElementById("sheet-search").focus();
+}
+
+function closePeopleSheet() {
+    document.getElementById("people-sheet").hidden = true;
+
+    if (sheetTrigger && document.body.contains(sheetTrigger)) {
+        sheetTrigger.focus();
+    }
+}
+
+function setupPeopleSheet() {
+    const sheet = document.getElementById("people-sheet");
+
+    document.addEventListener("click", event => {
+        const button = event.target.closest("[data-see-all]");
+        if (button) openPeopleSheet(button.dataset.seeAll, button);
+    });
+
+    sheet.addEventListener("click", event => {
+        // click on the dark background or the close button
+        if (event.target === sheet || event.target.closest("[data-close-sheet]")) {
+            closePeopleSheet();
+        }
+    });
+
+    document.getElementById("sheet-search")
+        .addEventListener("input", renderPeopleSheet);
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !sheet.hidden) closePeopleSheet();
+    });
+}
+
 
 const settingScreens = {
     visibility: "visibility-screen",
@@ -356,7 +809,7 @@ const settingScreens = {
 };
 
 function openSetting(id) {
-    const setting = settingsData.find(s => s.id === id);
+    const setting = findSetting(id);
 
     if (!setting) return;
 
@@ -376,134 +829,117 @@ function openSetting(id) {
     }
 }
 
-function setupSettingLinks() {
+function setupLinks() {
     document.addEventListener("click", event => {
-        const link = event.target.closest("[data-open-setting]");
+        const settingLink = event.target.closest("[data-open-setting]");
 
-        if (!link) return;
+        if (settingLink) {
+            closeScenario();
+            openSetting(settingLink.dataset.openSetting);
+            return;
+        }
 
-        activeScenario = null;
-        renderScenario();
-        openSetting(link.dataset.openSetting);
+        const screenLink = event.target.closest("[data-open-screen]");
+
+        if (screenLink) {
+            showScreen(screenLink.dataset.openScreen);
+        }
     });
 }
 
 
-/* PRIVACY OVERVIEW*/
 
 function updateSummary() {
+    const profileSetting = findSetting("privateAccount");
+    const isPrivate = privacyState.privateAccount;
+
     const status = document.getElementById("profile-status");
+    status.textContent = isPrivate ? "Privat profil" : "Offentlig profil";
+    status.className = isPrivate ? "status-text safe" : "status-text open";
 
-    status.textContent = privacyState.privateAccount
-        ? "Privat profil"
-        : "Offentlig profil";
+    document.getElementById("profile-who").textContent = profileSetting.who();
 
-    const summary = document.getElementById("summary-text");
+    const statusIcon = document.getElementById("profile-status-icon");
+    statusIcon.innerHTML = icon(isPrivate ? "lock" : "unlock");
+    statusIcon.classList.toggle("open", !isPrivate);
 
-    summary.textContent =
-        "Her er dine valgte privatlivsindstillinger på Instagram. " +
-        "Tryk på en indstilling for at ændre den.";
+    document.getElementById("summary-text").textContent =
+        "Dine vigtigste valg lige nu. Tryk på et for at ændre det.";
 
-    /* Each chip says WHICH setting it describes (e.g. "Profil: Godkendte følgere")
-       and links to that setting */
-    const chips = [
-        {
-            id: "privateAccount",
-            icon: "lock",
-            label: privacyState.privateAccount
-                ? "Profil: Godkendte følgere"
-                : "Profil: Alle (offentlig)"
-        },
-        {
-            id: "storyAudience",
-            icon: "users",
-            label: privacyState.storyAudience === "close"
-                ? "Story: Nære venner"
-                : "Story: Alle følgere"
-        },
-        {
-            id: "activityStatus",
-            icon: "clock",
-            label: privacyState.activityStatus
-                ? "Aktivitet: Synlig"
-                : "Aktivitet: Skjult"
-        },
-        {
-            id: "likes",
-            icon: "heart",
-            label: privacyState.likes === "limited"
-                ? "Likes: Begrænset"
-                : "Likes: Synlige for andre"
-        },
-        {
-            id: "tags",
-            icon: "tag",
-            label: "Tags: " + getSettingLabel(
-                settingsData.find(s => s.id === "tags")
-            )
-        }
-    ];
+    const chipSettings = settingsData.filter(setting => setting.chipLabel);
 
     document.getElementById("summary-chips").innerHTML =
-        chips.map(chip => `
-            <button type="button"
-                    class="chip"
-                    data-open-setting="${chip.id}">
-                ${icon(chip.icon, 15)}
-                ${chip.label}
-            </button>
-        `).join("");
+        chipSettings.map(setting => {
+            const option = getCurrentOption(setting);
+            const text = option.short || option.label;
+
+            return `
+                <button type="button"
+                        class="chip ${getStatusClass(setting)}"
+                        data-open-setting="${setting.id}">
+                    ${icon(setting.icon, 15)}
+                    ${setting.chipLabel}: ${text}
+                </button>
+            `;
+        }).join("");
 }
 
 
-/* SIMULATED PROFILE PREVIEW*/
+function whatPersonCanSee(person) {
+    const isPublic = !privacyState.privateAccount;
+    const canSeeProfile = isPublic || person.follower;
+
+    const hiddenFromStory = privacyState.storyHiddenFrom.includes(person.name);
+    const inStoryAudience =
+        privacyState.storyAudience === "followers" ||
+        people.closeFriends.includes(person.name);
+
+    let storyWhy = "";
+    if (!canSeeProfile) storyWhy = "Din profil er privat";
+    else if (hiddenFromStory) storyWhy = "Du har skjult dine stories for ham";
+    else if (!inStoryAudience) storyWhy = "Kun for nære venner";
+
+    return {
+        posts: { can: canSeeProfile, why: canSeeProfile ? "" : "Din profil er privat" },
+        story: { can: storyWhy === "", why: storyWhy },
+        location: { can: locationViewers().includes(person.name), why: "" },
+        likes: {
+            can: privacyState.likes === "mutuals" && people.mutuals.includes(person.name),
+            why: ""
+        }
+    };
+}
+
+function previewRow(iconName, label, result) {
+    return `
+        <div class="preview-result">
+            <span>${icon(iconName, 17)} ${label}</span>
+            <strong class="${result.can ? "can-see" : "cannot-see"}">
+                ${result.can ? "Kan se" : "Kan ikke se"}
+                ${result.why ? `<small>${result.why}</small>` : ""}
+            </strong>
+        </div>
+    `;
+}
 
 function renderProfilePreview() {
-    const selector = document.getElementById("audience-select");
-    const audience = selector.value;
+    const person = audiences[document.getElementById("audience-select").value];
+    const sees = whatPersonCanSee(person);
 
-    const person = audiences[audience];
-
-    const isFollower =
-        audience === "follower" ||
-        audience === "close-friend";
-
-    const isCloseFriend = audience === "close-friend";
-
-    const canSeePosts =
-        !privacyState.privateAccount || isFollower;
-
-    const canSeeStory =
-        privacyState.storyAudience === "close"
-            ? isCloseFriend
-            : (!privacyState.privateAccount || isFollower);
-
-    const preview = document.getElementById("profile-preview");
-
-    preview.innerHTML = `
+    document.getElementById("profile-preview").innerHTML = `
         <div class="preview-person">
-            <strong>${person.name}</strong>
-            <small>${person.relationship}</small>
+            <span class="avatar large" aria-hidden="true">${person.name[0]}</span>
+            <span>
+                <strong>${person.name}</strong>
+                <small>${person.relationship}</small>
+            </span>
         </div>
 
-        <div class="preview-result">
-            <span>${icon("eye", 17)} Opslag</span>
-            <strong>
-                ${canSeePosts ? "Kan se" : "Kan ikke se"}
-            </strong>
-        </div>
-
-        <div class="preview-result">
-            <span>${icon("users", 17)} Stories</span>
-            <strong>
-                ${canSeeStory ? "Kan se" : "Kan ikke se"}
-            </strong>
-        </div>
-
-        <div class="preview-result">
-            <span>${icon("lock", 17)} Profiloplysninger</span>
-            <strong>Delvist synlige</strong>
-        </div>
+        ${previewRow("users", "Navn, profilbillede og bio", { can: true, why: "Altid synligt" })}
+        ${previewRow("eye", "Opslag", sees.posts)}
+        ${previewRow("users", "Stories", sees.story)}
+        ${previewRow("map-pin", "Hvor du er", sees.location)}
+        ${previewRow("heart", "Dine likes på reels", sees.likes)}
 
         <p class="preview-note">
             Dette er en forenklet simulation.
@@ -519,51 +955,261 @@ function setupProfilePreview() {
 }
 
 
-/* PRIVACY GUIDANCE */
+
 
 function renderTip() {
     document.getElementById("tip").innerHTML = `
-        <p>
-            <strong>Vidste du det?</strong>
-        </p>
-
-        <p style="margin-top: 8px;">
-            Selv hvis din Instagram-profil er privat, kan nogle oplysninger stadig være synlige, eksempelvis dit profilbillede, brugernavn og din biografi.
+        <p><strong>Vidste du det?</strong></p>
+        <p class="tip-text">
+            Selv hvis din Instagram-profil er privat, kan alle se dit
+            profilbillede, brugernavn og din bio.
         </p>
     `;
 }
 
 
-/* CONTEXTUAL PRIVACY SCENARIOS ("Prøv en situation")
-   Simulates the message a user could get the first time they
-   do something on the platform: who can see it with the current
-   setting, and a button that takes them to that setting. */
 
 let activeScenario = null;
+let scenarioResult = null;      // text shown after the user has chosen
+const seenScenarios = new Set(); // info is only meant to be shown once
 
 const scenarios = {
-    like: {
-        button: "❤️ Like et opslag",
-        action: "❤️ Du har liket et opslag",
-        title: "Vidste du, at andre kan se dit like?",
-        text:
-            "Når du liker et opslag på Instagram, kan andre se, at du har liket det. " +
-            "På Reels kan dine likes også blive fremhævet for venner. " +
-            "Du kan ændre, hvem der kan se dine likes, i dine privatlivsindstillinger.",
-        setting: "likes",
-        settingButton: "Ændr indstilling"
-    },
     story: {
-        button: "📷 Del en story",
-        action: "📷 Du er ved at dele en story",
-        title: "Ved du, hvem der kan se din story?",
-        text:
-            "Når du deler en story på Instagram, afhænger det af dine privatlivsindstillinger, " +
-            "hvem der kan se den. Du kan vælge at dele den med nære venner " +
-            "eller skjule den for bestemte personer.",
+        kind: "choice",
+        button: "📷 Del din første story",
+        action: "📷 Du er ved at dele din første story",
+        question: "Hvem skal kunne se din story?",
         setting: "storyAudience",
-        settingButton: "Vælg hvem der kan se den"
+        confirm: "Del story",
+        done: () => `Din story er delt. ${findSetting("storyAudience").who()}`,
+        later: "Du kan altid ændre det under Hvem kan se mig?"
+    },
+
+    like: {
+        kind: "choice",
+        button: "❤️ Lik en reel",
+        action: "❤️ Du har liket en reel for første gang",
+        question: "Dine venner kan se de reels, du liker, i fanen Venner. Hvem må se dem?",
+        setting: "likes",
+        confirm: "Gem valg",
+        done: () => findSetting("likes").who(),
+        later: "Du kan altid ændre det under Min aktivitet."
+    },
+
+    follow: {
+        kind: "request",
+        button: "👤 Få en følgeanmodning",
+        action: "👤 Alex vil gerne følge dig",
+        person: "Alex"
+    },
+
+    tag: {
+        kind: "tag",
+        button: "🏷️ Bliv tagget i et opslag",
+        action: "🏷️ Maja har tagget dig i et opslag"
     }
+};
+
+function closeScenario() {
+    activeScenario = null;
+    scenarioResult = null;
+    renderScenario();
+}
+
+function scenarioFooter(scenario) {
+    const repeatNote = seenScenarios.has(activeScenario)
+        ? `<p class="scenario-note">I den rigtige app ville denne besked kun blive vist første gang.</p>`
+        : "";
+
+    return `
+        ${scenario.later ? `<p class="scenario-note">${scenario.later}</p>` : ""}
+        ${repeatNote}
+    `;
+}
+
+function renderScenarioList() {
+    return `
+        <div class="scenario-actions">
+            ${Object.entries(scenarios).map(([id, scenario]) => `
+                <button type="button"
+                        class="scenario-button"
+                        data-scenario="${id}">
+                    ${scenario.button}
+                </button>
+            `).join("")}
+        </div>
+    `;
+}
+
+function renderScenarioResult(scenario) {
+    return `
+        <p class="scenario-action">${scenario.action}</p>
+        <div class="scenario-result">
+            ${icon("check", 18)}
+            <p>${scenarioResult}</p>
+        </div>
+        <div class="scenario-actions">
+            ${scenario.setting ? `
+                <button type="button"
+                        class="scenario-button"
+                        data-open-setting="${scenario.setting}">
+                    Se indstillingen
+                </button>` : ""}
+            <button type="button"
+                    class="scenario-button secondary"
+                    data-dismiss-scenario>
+                Luk
+            </button>
+        </div>
+    `;
+}
+
+function renderChoiceScenario(scenario) {
+    const setting = findSetting(scenario.setting);
+
+    return `
+        <p class="scenario-action">${scenario.action}</p>
+
+        <div class="scenario-guidance">
+            <strong>${scenario.question}</strong>
+
+            <fieldset class="scenario-options">
+                <legend class="sr-only">${scenario.question}</legend>
+                ${setting.options.map(option => `
+                    <label class="scenario-option">
+                        <input type="radio"
+                               name="scenario-choice"
+                               value="${option.value}"
+                               ${String(privacyState[setting.id]) === option.value ? "checked" : ""}>
+                        <span>${option.label}</span>
+                    </label>
+                `).join("")}
+            </fieldset>
+
+            <p class="scenario-current">Lige nu: ${setting.who()}</p>
+        </div>
+
+        <div class="scenario-actions">
+            <button type="button"
+                    class="scenario-button primary"
+                    data-scenario-confirm>
+                ${scenario.confirm}
+            </button>
+            <button type="button"
+                    class="scenario-button secondary"
+                    data-dismiss-scenario>
+                Ikke nu
+            </button>
+        </div>
+
+        ${scenarioFooter(scenario)}
+    `;
+}
+
+function renderRequestScenario(scenario) {
+    if (!privacyState.privateAccount) {
+        return `
+            <p class="scenario-action">${scenario.action}</p>
+            <div class="scenario-guidance">
+                <strong>Din profil er offentlig</strong>
+                <p>Alle kan følge dig uden at spørge først. Gør din profil privat for selv at godkende nye følgere.</p>
+            </div>
+            <div class="scenario-actions">
+                <button type="button" class="scenario-button primary" data-open-setting="privateAccount">
+                    Gør min profil privat
+                </button>
+                <button type="button" class="scenario-button secondary" data-dismiss-scenario>Luk</button>
+            </div>
+        `;
+    }
+
+    const newFollower = { name: scenario.person, follower: true };
+    const sees = whatPersonCanSee(newFollower);
+
+    const item = (can, text) => `
+        <li class="${can ? "can" : "cannot"}">
+            ${icon(can ? "check" : "x", 15)} ${text}
+        </li>
+    `;
+
+    return `
+        <p class="scenario-action">${scenario.action}</p>
+
+        <div class="person-card">
+            <span class="avatar large" aria-hidden="true">A</span>
+            <div>
+                <strong>alex_2009x</strong>
+                <ul class="person-facts">
+                    <li>0 fælles følgere</li>
+                    <li>Kontoen er 2 uger gammel</li>
+                    <li>Ingen opslag</li>
+                </ul>
+            </div>
+        </div>
+
+        <p class="scenario-warning">
+            I har ingen fælles følgere. Godkend kun folk, du kender i virkeligheden.
+        </p>
+
+        <div class="scenario-guidance">
+            <strong>Hvis du godkender, kan Alex se:</strong>
+            <ul class="access-list compact">
+                ${item(sees.posts.can, "Dine opslag")}
+                ${item(sees.story.can, "Dine stories")}
+                ${item(sees.location.can, "Hvor du er")}
+                ${item(true, "Hvem du følger, og hvem der følger dig")}
+            </ul>
+        </div>
+
+        <div class="scenario-actions">
+            <button type="button" class="scenario-button primary" data-scenario-answer="accept">Godkend</button>
+            <button type="button" class="scenario-button" data-scenario-answer="decline">Afvis</button>
+        </div>
+
+        ${scenarioFooter(scenario)}
+    `;
+}
+
+function renderTagScenario(scenario) {
+    const approveText = privacyState.approveTags
+        ? "Fordi du godkender tags, bliver det først vist på din profil, hvis du siger ja."
+        : "Opslaget bliver vist på din profil under Tagget, og Majas følgere kan trykke sig videre til dig.";
+
+    return `
+        <p class="scenario-action">${scenario.action}</p>
+
+        <div class="scenario-guidance">
+            <strong>Hvad vil du gøre med tagget?</strong>
+            <p>${approveText}</p>
+        </div>
+
+        <div class="scenario-actions stacked">
+            <button type="button" class="scenario-button" data-scenario-answer="show">
+                ${icon("check", 16)} Vis på min profil
+            </button>
+            <button type="button" class="scenario-button" data-scenario-answer="hide">
+                ${icon("eye", 16)} Skjul fra min profil
+            </button>
+            <button type="button" class="scenario-button" data-scenario-answer="remove">
+                ${icon("x", 16)} Fjern mit navn fra opslaget
+            </button>
+        </div>
+
+        ${!privacyState.approveTags ? `
+            <button type="button" class="text-link" data-open-setting="approveTags">
+                Vil du selv godkende tags fremover?
+            </button>` : ""}
+
+        ${scenarioFooter(scenario)}
+    `;
+}
+
+const scenarioAnswers = {
+    accept: "Alex følger dig nu. Du kan altid fjerne en følger igen under din profil.",
+    decline: "Anmodningen er afvist. Alex får ikke besked om det.",
+    show: "Opslaget bliver vist på din profil under Tagget.",
+    hide: "Opslaget er skjult fra din profil, men dit navn står stadig på Majas opslag.",
+    remove: "Dit navn er fjernet fra Majas opslag."
 };
 
 function renderScenario() {
@@ -571,129 +1217,127 @@ function renderScenario() {
     const scenario = scenarios[activeScenario];
 
     if (!scenario) {
-        container.innerHTML = `
-            <p>
-                Prøv en situation for at se, hvordan privatlivsinformation
-                kan vises, når den bliver relevant.
-            </p>
-            <div class="scenario-actions">
-                ${Object.entries(scenarios).map(([id, s]) => `
-                    <button type="button"
-                            class="scenario-button"
-                            data-scenario="${id}">
-                        ${s.button}
-                    </button>
-                `).join("")}
-            </div>
-        `;
+        container.innerHTML = renderScenarioList();
         return;
     }
 
-    const setting = settingsData.find(s => s.id === scenario.setting);
+    if (scenarioResult) {
+        container.innerHTML = renderScenarioResult(scenario);
+        return;
+    }
 
-    container.innerHTML = `
-        <p class="scenario-action">${scenario.action}</p>
+    const renderers = {
+        choice: renderChoiceScenario,
+        request: renderRequestScenario,
+        tag: renderTagScenario
+    };
 
-        <div class="scenario-guidance">
-            <strong>${scenario.title}</strong>
-            <p>${scenario.text}</p>
-            <p class="scenario-current">
-                Din nuværende indstilling:
-                <strong>${getSettingLabel(setting)}</strong>
-            </p>
-        </div>
-
-        <div class="scenario-actions">
-            <button type="button"
-                    class="scenario-button primary"
-                    data-open-setting="${scenario.setting}">
-                ${scenario.settingButton}
-            </button>
-            <button type="button"
-                    class="scenario-button secondary"
-                    data-dismiss-scenario>
-                Forstået
-            </button>
-        </div>
-    `;
+    container.innerHTML = renderers[scenario.kind](scenario);
 }
 
 function setupScenarios() {
-    document.getElementById("scenario")
-        .addEventListener("click", event => {
-            const scenarioButton = event.target.closest("[data-scenario]");
+    const container = document.getElementById("scenario");
 
-            if (scenarioButton) {
-                activeScenario = scenarioButton.dataset.scenario;
-                renderScenario();
-                return;
+    container.addEventListener("click", event => {
+        const startButton = event.target.closest("[data-scenario]");
+
+        if (startButton) {
+            activeScenario = startButton.dataset.scenario;
+            scenarioResult = null;
+            renderScenario();
+            seenScenarios.add(activeScenario);
+            return;
+        }
+
+        if (event.target.closest("[data-dismiss-scenario]")) {
+            closeScenario();
+            return;
+        }
+
+        if (event.target.closest("[data-scenario-confirm]")) {
+            const scenario = scenarios[activeScenario];
+            const choice = container.querySelector('input[name="scenario-choice"]:checked');
+
+            if (choice) {
+                privacyState[scenario.setting] = parseValue(choice.value);
             }
 
-            if (event.target.closest("[data-dismiss-scenario]")) {
-                activeScenario = null;
-                renderScenario();
-            }
-            
-        });
+            scenarioResult = scenario.done();
+            refreshAll();
+            return;
+        }
+
+        const answer = event.target.closest("[data-scenario-answer]");
+
+        if (answer) {
+            scenarioResult = scenarioAnswers[answer.dataset.scenarioAnswer];
+            renderScenario();
+        }
+    });
 }
 
 
-/* SEARCH AND HELP */
 
-/* "Setting" links each help topic to the setting it opens */
 const helpTopics = [
     {
         keywords: ["privat", "offentlig", "profil", "konto", "følgere", "opslag"],
         title: "Privat eller offentlig profil",
-        text:
-            "En privat profil kræver, at du godkender " +
-            "nye følgere. Nogle profiloplysninger " +
-            "er stadig synlige.",
+        text: "En privat profil betyder, at du selv godkender nye følgere.",
         setting: "privateAccount"
     },
     {
-        keywords: ["story", "stories", "historie", "nære", "venner", "dele"],
+        keywords: ["lokation", "placering", "sted", "gps", "kort", "map", "hvor", "adresse"],
+        title: "Hvem kan se, hvor jeg er?",
+        text: "Du kan dele din placering med udvalgte venner på kortet – eller med ingen.",
+        setting: "locationAudience"
+    },
+    {
+        keywords: ["story", "stories", "historie", "nære", "venner", "dele", "skjul", "udelukke"],
         title: "Hvem kan se mine stories?",
-        text:
-            "Du kan dele stories med forskellige " +
-            "målgrupper, blandt andet Nære venner.",
+        text: "Vælg mellem alle følgere og nære venner, og skjul dem altid for bestemte personer.",
         setting: "storyAudience"
     },
     {
-        keywords: ["aktiv", "online", "aktivitet", "status", "sidst"],
-        title: "Aktivitetsstatus",
-        text:
-            "Du kan vælge, om andre skal kunne se " +
-            "din aktivitetsstatus.",
-        setting: "activityStatus"
-    },
-    {
-        keywords: ["tag", "tags", "tagge", "omtale", "nævne", "billeder"],
-        title: "Tags og omtaler",
-        text:
-            "Du kan begrænse, hvem der må tagge " +
-            "eller omtale dig.",
+        keywords: ["tag", "tags", "tagge", "tagget", "omtale", "nævne", "billeder"],
+        title: "Hvem må tagge mig?",
+        text: "Bestem om alle, kun personer du følger, eller ingen må tagge dig.",
         setting: "tags"
     },
     {
-        keywords: ["like", "likes", "reels", "synes godt", "hjerte", "kommentar"],
-        title: "Likes og aktivitet",
-        text:
-            "Likes og andre interaktioner kan være " +
-            "synlige afhængigt af, hvor de foretages. " +
-            "Der findes ikke én samlet indstilling, " +
-            "der skjuler alle dine likes.",
+        keywords: ["godkend", "fjern", "skjul", "tagget", "billede", "profil"],
+        title: "Godkend, skjul eller fjern tags",
+        text: "Vælg selv, hvilke opslag du er tagget i, der vises på din profil.",
+        setting: "approveTags"
+    },
+    {
+        keywords: ["aktiv", "online", "aktivitet", "status", "sidst"],
+        title: "Kan andre se, når jeg er online?",
+        text: "Du kan slå din aktivitetsstatus fra, så ingen kan se, når du er online.",
+        setting: "activityStatus"
+    },
+    {
+        keywords: ["like", "likes", "reels", "synes godt", "hjerte", "kommentar", "venner", "fanen"],
+        title: "Hvem kan se mine likes?",
+        text: "Dine likes på reels kan vises for dine venner. Det kan du slå fra.",
         setting: "likes"
     },
     {
-        keywords: ["lokation", "placering", "sted", "gps", "kort"],
-        title: "Lokation",
-        text:
-            "Instagram kan bruge lokationsoplysninger " +
-            "afhængigt af funktioner og tilladelser. " +
-            "Du kan gennemgå appens adgang til " +
-            "lokation i telefonens indstillinger."
-        
+        keywords: ["følgeanmodning", "anmodning", "ukendt", "fremmed", "følger", "godkende"],
+        title: "En jeg ikke kender vil følge mig",
+        text: "Med en privat profil skal du godkende nye følgere. Tjek fælles følgere først.",
+        setting: "privateAccount"
+    },
+    {
+        keywords: ["forældre", "mor", "far", "tilsyn", "overvågning", "familie"],
+        title: "Hvad kan mine forældre se?",
+        text: "Med tilsyn kan de fx se, hvem du følger – men ikke dine beskeder.",
+        screen: "family-screen"
+    },
+    {
+        keywords: ["data", "persondata", "ryd", "slet", "sælge", "deles", "annoncer", "reklamer", "download"],
+        title: "Hvad ved Instagram om mig?",
+        text: "Se kort, hvad Instagram bruger dine oplysninger til, og hvad 'ryd' betyder.",
+        screen: "family-screen"
     }
 ];
 
@@ -705,7 +1349,7 @@ const helpTopics = [
    - sorts the best matches first */
 
 const stopWords = new Set([
-    "hvem", "hvad", "hvor", "hvordan", "hvorfor", "kan", "se", "ser",
+    "hvem", "hvad", "hvordan", "hvorfor", "kan", "se", "ser",
     "min", "mit", "mine", "mig", "jeg", "du", "dig", "din", "dit", "dine",
     "er", "der", "det", "den", "de", "en", "et", "og", "i", "pa", "til",
     "af", "at", "om", "andre", "har", "man", "med", "for", "ikke", "sa",
@@ -765,7 +1409,7 @@ function wordsMatch(queryWord, word) {
 }
 
 function scoreTopic(topic, queryWords) {
-    const setting = settingsData.find(s => s.id === topic.setting);
+    const setting = topic.setting ? findSetting(topic.setting) : null;
 
     const strongWords = getSearchWords([
         ...topic.keywords,
@@ -812,21 +1456,19 @@ function renderHelpResults(query = "") {
         return;
     }
 
-    /* Results with a linked setting are buttons that open it */
-    container.innerHTML = results.map(topic => topic.setting ? `
-        <button type="button"
-                class="help-result help-result-link"
-                data-open-setting="${topic.setting}">
-            <strong class="help-title">${topic.title}</strong>
-            <span class="help-text">${topic.text}</span>
-            <span class="help-link">Gå til indstillingen ›</span>
-        </button>
-    ` : `
-        <div class="help-result">
-            <strong class="help-title">${topic.title}</strong>
-            <span class="help-text">${topic.text}</span>
-        </div>
-    `).join("");
+    container.innerHTML = results.map(topic => {
+        const link = topic.setting
+            ? `data-open-setting="${topic.setting}"`
+            : `data-open-screen="${topic.screen}"`;
+
+        return `
+            <button type="button" class="help-result" ${link}>
+                <strong class="help-title">${topic.title}</strong>
+                <span class="help-text">${topic.text}</span>
+                <span class="help-link">${topic.setting ? "Gå til indstillingen" : "Læs mere"} ›</span>
+            </button>
+        `;
+    }).join("");
 }
 
 function setupSearch() {
@@ -838,28 +1480,20 @@ function setupSearch() {
 }
 
 
-/* INITIALISE PROTOTYPE */
 
 function initialisePrototype() {
     renderIcons();
 
     setupNavigation();
-
-    renderSettings();
     setupSettings();
-    setupSettingLinks(); 
-
-    updateSummary();
-
+    setupLinks();
     setupProfilePreview();
-    renderProfilePreview();
+    setupPeopleSheet();
+    setupScenarios();
+    setupSearch();
 
     renderTip();
-
-    renderScenario();    
-    setupScenarios();    
-
-    setupSearch();
+    refreshAll();
     renderHelpResults();
 
     showScreen("home-screen");
