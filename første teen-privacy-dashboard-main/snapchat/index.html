@@ -61,27 +61,48 @@
             </section>
 
 
-            <!-- Location status -->
+            <!-- Location status: the most important thing first -->
             <section class="section">
 
-                <div class="status-card">
+                <button type="button"
+                        class="status-card"
+                        data-open-setting="locationAudience">
 
                     <span class="status-icon"
+                          id="location-status-icon"
                           data-icon="map-pin"></span>
 
-                    <div class="status-content">
+                    <span class="status-content">
 
-                        <h3>Din lokation på Snap Map</h3>
+                        <strong class="status-title">Hvem kan se, hvor du er?</strong>
 
-                        <p id="location-status">
-                            Ghost Mode er aktiveret
-                        </p>
+                        <span id="location-status"></span>
 
-                        <p class="status-description">
-                            Se, hvem der kan se din lokation.
-                        </p>
+                        <span id="location-who" class="status-description"></span>
 
-                    </div>
+                    </span>
+
+                </button>
+
+            </section>
+
+
+            <!-- Summary -->
+            <section class="section">
+
+                <h2>Mit overblik</h2>
+
+                <div class="summary-card">
+
+                    <p id="summary-text"></p>
+
+                    <div id="summary-chips"
+                         class="chips"></div>
+
+                    <p class="status-legend">
+                        <span class="legend-dot safe"></span> Mere privat
+                        <span class="legend-dot open"></span> Flere kan se det
+                    </p>
 
                 </div>
 
@@ -109,9 +130,9 @@
                               data-icon="map-pin"></span>
 
                         <span class="nav-content">
-                            <strong>Min lokation</strong>
+                            <strong>Min placering</strong>
                             <small>
-                                Snap Map og Ghost Mode
+                                Hvem kan se, hvor du er på Snap Map?
                             </small>
                         </span>
 
@@ -149,7 +170,26 @@
                         <span class="nav-content">
                             <strong>Kontakt og venner</strong>
                             <small>
-                                Hvem kan kontakte og finde mig?
+                                Hvem kan skrive til og finde mig?
+                            </small>
+                        </span>
+
+                        <span class="nav-arrow">›</span>
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="nav-item"
+                        data-screen="family-screen">
+
+                        <span class="nav-icon"
+                              data-icon="shield"></span>
+
+                        <span class="nav-content">
+                            <strong>Forældre og data</strong>
+                            <small>
+                                Hvad kan dine forældre og Snapchat se?
                             </small>
                         </span>
 
@@ -163,12 +203,12 @@
                         data-screen="overview-screen">
 
                         <span class="nav-icon"
-                              data-icon="shield"></span>
+                              data-icon="search"></span>
 
                         <span class="nav-content">
-                            <strong>Mit privatlivsoverblik</strong>
+                            <strong>Se som andre og få hjælp</strong>
                             <small>
-                                Se hvad andre kan få adgang til
+                                Se hvad andre kan se, og søg med egne ord
                             </small>
                         </span>
 
@@ -180,19 +220,22 @@
             </section>
 
 
-            <!-- Summary -->
+            <!-- Contextual privacy scenarios ("Prøv en situation") -->
             <section class="section">
 
-                <h2>Mit overblik</h2>
+                <h2>
+                    <span class="section-icon"
+                          data-icon="lightbulb"></span>
+                    Prøv en situation
+                </h2>
 
-                <div class="summary-card">
+                <p class="subheading">
+                    Se, hvordan privatlivsinformation kan dukke op, når den bliver relevant.
+                </p>
 
-                    <p id="summary-text"></p>
-
-                    <div id="summary-chips"
-                         class="chips"></div>
-
-                </div>
+                <div id="scenario"
+                     class="scenario-card"
+                     aria-live="polite"></div>
 
             </section>
 
@@ -206,11 +249,10 @@
 
             <section class="section">
 
-                <h2>Min lokation</h2>
+                <h2>Min placering</h2>
 
                 <p class="subheading">
-                    Bestem, hvem der kan se din
-                    lokation på Snap Map.
+                    Bestem, hvem der kan se, hvor du er på Snap Map.
                 </p>
 
                 <div id="location-settings"
@@ -222,19 +264,35 @@
             <!-- Location explanation -->
             <section class="section">
 
-                <h2>Hvad betyder Ghost Mode?</h2>
-
                 <div class="info-card">
 
                     <span data-icon="lightbulb"></span>
 
                     <p>
-                        Når Ghost Mode er slået til,
-                        er din lokation skjult for
-                        andre på Snap Map.
+                        <strong>Hvad er Ghost Mode?</strong><br>
+                        Det betyder bare, at ingen kan se, hvor du er.
+                        Det er det samme som at vælge "Ingen" ovenfor.
                     </p>
 
                 </div>
+
+            </section>
+
+
+            <!-- Ideas from the workshop -->
+            <section class="section">
+
+                <h2>
+                    Idéer fra workshoppen
+                    <span class="proposal-badge">Forslag</span>
+                </h2>
+
+                <p class="subheading">
+                    Funktioner, som deltagerne ønskede sig.
+                </p>
+
+                <div id="location-proposals"
+                     class="settings-card"></div>
 
             </section>
 
@@ -272,12 +330,88 @@
                 <h2>Kontakt og venner</h2>
 
                 <p class="subheading">
-                    Se, hvem der kan kontakte dig,
+                    Se, hvem der kan skrive til dig,
                     og hvordan andre kan finde dig.
                 </p>
 
                 <div id="contact-settings"
                      class="settings-card"></div>
+
+            </section>
+
+        </div>
+
+
+        <!-- FAMILY AND DATA SCREEN -->
+        <div id="family-screen"
+             class="screen"
+             hidden>
+
+            <section class="section">
+
+                <h2>Hvad kan dine forældre se?</h2>
+
+                <p class="subheading">
+                    Gælder kun, hvis du og en forælder bruger Familiecenter.
+                </p>
+
+                <div class="access-card">
+
+                    <h3 class="access-heading can">
+                        <span data-icon="check"></span> Det kan de se
+                    </h3>
+
+                    <ul class="access-list">
+                        <li>Din venneliste og nye venner</li>
+                        <li>Hvem du har skrevet med den sidste uge</li>
+                        <li>Hvor lang tid du bruger på Snapchat</li>
+                        <li>Hvor du er – kun hvis du selv deler det med familien</li>
+                    </ul>
+
+                    <h3 class="access-heading cannot">
+                        <span data-icon="x"></span> Det kan de IKKE se
+                    </h3>
+
+                    <ul class="access-list">
+                        <li>Hvad du skriver i dine beskeder</li>
+                        <li>Dine snaps og billeder</li>
+                    </ul>
+
+                    <p class="access-note">
+                        Familiecenter starter først, når du selv har sagt ja til
+                        en invitation fra din forælder.
+                        Forenklet oversigt – funktionerne kan ændre sig.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <section class="section">
+
+                <h2>Hvad ved Snapchat om dig?</h2>
+
+                <p class="subheading">Kort forklaret.</p>
+
+                <ul class="data-list">
+                    <li>
+                        <strong>Din placering</strong>
+                        Bruges til Snap Map og fx til filtre og annoncer, der passer til, hvor du er.
+                    </li>
+                    <li>
+                        <strong>Ryd samtale</strong>
+                        Fjerner samtalen fra din chatliste. Beskeder, der er gemt i chatten, bliver ikke slettet.
+                    </li>
+                    <li>
+                        <strong>Download mine data</strong>
+                        Du kan bede om en kopi af det, Snapchat har gemt om dig.
+                    </li>
+                    <li>
+                        <strong>Hvem får dine data?</strong>
+                        Det beskriver Snap i sin privatlivspolitik.
+                    </li>
+                </ul>
 
             </section>
 
@@ -307,19 +441,11 @@
                     </label>
 
                     <select id="audience-select">
-
-                        <option value="stranger">
-                            En person, jeg ikke kender
-                        </option>
-
-                        <option value="friend">
-                            En af mine venner
-                        </option>
-
-                        <option value="selected">
-                            En udvalgt ven
-                        </option>
-
+                        <option value="stranger">Alex – en du ikke kender</option>
+                        <option value="contact">Mads – i dine kontakter, men ikke din ven</option>
+                        <option value="emil">Emil – din ven</option>
+                        <option value="jonas">Jonas – din ven</option>
+                        <option value="safiya">Safiya – din bedste ven</option>
                     </select>
 
                     <div id="privacy-preview"
@@ -374,6 +500,37 @@
         </footer>
 
     </main>
+
+    <!-- "Se alle": list of everyone who can see something -->
+    <div id="people-sheet" class="sheet-backdrop" hidden>
+        <div class="sheet"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="sheet-title">
+
+            <div class="sheet-header">
+                <h2 id="sheet-title">Hvem kan se det?</h2>
+                <button type="button"
+                        class="sheet-close"
+                        data-close-sheet
+                        aria-label="Luk">
+                    <span data-icon="x"></span>
+                </button>
+            </div>
+
+            <p id="sheet-subtitle" class="sheet-subtitle"></p>
+
+            <input type="search"
+                   id="sheet-search"
+                   class="people-search"
+                   placeholder="Søg efter et navn…"
+                   aria-label="Søg efter et navn"
+                   autocomplete="off">
+
+            <ul id="sheet-list" class="sheet-list"></ul>
+        </div>
+    </div>
+
 
 </body>
 </html>
