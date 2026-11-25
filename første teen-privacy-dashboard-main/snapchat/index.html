@@ -220,7 +220,7 @@
             </section>
 
 
-            <!-- Contextual privacy scenarios ("Prøv en situation") -->
+            <!-- Try the app ("Prøv en situation") -->
             <section class="section">
 
                 <h2>
@@ -230,12 +230,20 @@
                 </h2>
 
                 <p class="subheading">
-                    Se, hvordan privatlivsinformation kan dukke op, når den bliver relevant.
+                    Lav en snap, del din Story, åbn Snap Map og svar på en venneanmodning i en testversion af Snapchat.
+                    Privatlivsinformation dukker op første gang, det bliver relevant.
                 </p>
 
-                <div id="scenario"
-                     class="scenario-card"
-                     aria-live="polite"></div>
+                <button type="button"
+                        class="try-card"
+                        data-screen="try-screen">
+                    <span class="nav-icon" data-icon="ghost"></span>
+                    <span class="nav-content">
+                        <strong>Åbn testversionen</strong>
+                        <small>Prøv det i praksis</small>
+                    </span>
+                    <span class="nav-arrow" aria-hidden="true">›</span>
+                </button>
 
             </section>
 
@@ -418,6 +426,48 @@
         </div>
 
 
+        <!-- TRY SCREEN: a small working version of Snapchat -->
+        <div id="try-screen"
+             class="screen"
+             hidden>
+
+            <div class="sim-app">
+
+                <div class="sim-topbar">
+                    <strong class="sim-logo">Snapchat</strong>
+                    <span class="sim-test-label">Testversion</span>
+
+                    <button type="button"
+                            class="sim-icon-button"
+                            data-sim-map
+                            aria-label="Snap Map">
+                        <span data-icon="map-pin"></span>
+                    </button>
+
+                    <button type="button"
+                            class="sim-icon-button"
+                            data-sim-requests
+                            aria-label="Tilføj venner">
+                        <span data-icon="user-plus"></span>
+                        <span class="sim-badge" id="sim-badge">1</span>
+                    </button>
+                </div>
+
+                <div id="sim-camera" class="sim-camera"></div>
+
+                <div id="sim-my-story" class="sim-my-story"></div>
+
+                <p id="sim-toast" class="sim-toast" role="status" hidden></p>
+
+                <button type="button" class="text-link sim-reset" id="sim-reset">
+                    Nulstil testversionen
+                </button>
+
+            </div>
+
+        </div>
+
+
         <!-- OVERVIEW SCREEN -->
         <div id="overview-screen"
              class="screen"
@@ -445,7 +495,7 @@
                         <option value="contact">Mads – i dine kontakter, men ikke din ven</option>
                         <option value="emil">Emil – din ven</option>
                         <option value="jonas">Jonas – din ven</option>
-                        <option value="safiya">Safiya – din bedste ven</option>
+                        <option value="sofia">Safiya – din bedste ven</option>
                     </select>
 
                     <div id="privacy-preview"
@@ -531,6 +581,16 @@
         </div>
     </div>
 
+
+    <!-- Pop-up used in the test version -->
+    <div id="sim-dialog" class="sheet-backdrop" hidden>
+        <div class="sheet sim-sheet"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="sim-dialog-title">
+            <div id="sim-dialog-body"></div>
+        </div>
+    </div>
 
 </body>
 </html>

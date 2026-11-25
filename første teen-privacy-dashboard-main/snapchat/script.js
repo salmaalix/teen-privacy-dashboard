@@ -1,9 +1,6 @@
 "use strict";
 
 
-/* Builds a realistic list of test names.
-   The first six are "best friends / recent contacts" and are
-   shown first as suggestions; the rest get a last-name initial. */
 const firstNames = [
     "Safiya", "Emil", "Anna", "Jonas", "Maja", "Oliver", "Freja", "William",
     "Ida", "Noah", "Clara", "Leyla", "Musa", "Victor", "Alma", "Oscar",
@@ -29,14 +26,14 @@ function makeTestPeople(count) {
 const friends = makeTestPeople(120);
 
 const privacyState = {
-    locationAudience: "none",          // none = Ghost Mode
+    locationAudience: "none",          
     locationSelected: ["Safiya", "Anna"],
     locationExcluded: ["Jonas"],
     storyAudience: "friends",
     storyHiddenFrom: ["Jonas"],
     contactAudience: "friends",
     findFriends: false,
-    hideHome: false                    // workshop proposal
+    hideHome: false          
 };
 
 
@@ -65,14 +62,13 @@ const audiences = {
         friend: true,
         contact: false
     },
-    safiya: {
+    sofia: {
         name: "Safiya",
         relationship: "Din bedste ven",
         friend: true,
         contact: true
     }
 };
-
 
 
 
@@ -109,7 +105,11 @@ const iconPaths = {
 
     x: `<path d="M18 6 6 18M6 6l12 12"/>`,
 
-    plus: `<path d="M12 5v14M5 12h14"/>`
+    plus: `<path d="M12 5v14M5 12h14"/>`,
+
+    image: `<rect x="3" y="5" width="18" height="14" rx="2"/> <circle cx="9" cy="10" r="2"/> <path d="m21 17-5-5-8 8"/>`,
+
+    send: `<path d="M22 2 11 13"/> <path d="M22 2 15 22l-4-9-9-4z"/>`
 };
 
 function icon(name, size = 20) {
@@ -176,14 +176,14 @@ function findSetting(id) {
 
 
 
-
 const screenTitles = {
     "home-screen": "Privatliv",
     "location-screen": "Min placering",
     "story-screen": "Mine Stories",
     "contact-screen": "Kontakt og venner",
     "family-screen": "Forældre og data",
-    "overview-screen": "Se som andre og få hjælp"
+    "overview-screen": "Se som andre og få hjælp",
+    "try-screen": "Testversion af Snapchat"
 };
 
 function showScreen(screenId) {
@@ -393,8 +393,7 @@ function getStatusClass(setting) {
     return option && option.safe ? "status-safe" : "status-open";
 }
 
-/* ---------- People picker with search ----------
-   Works for 5 or 500 people:
+/* - Works for 5 or 500 people:
    - chosen people are shown as removable chips at the top
    - without a search: a few suggestions (best friends / recent)
    - with a search: matching names */
@@ -608,9 +607,7 @@ function renderSettings() {
     });
 }
 
-/* Re-drawing replaces the HTML, so the element the user was
-   using (a search field or a person) loses focus. These two
-   functions put the focus back in the same place. */
+
 function rememberFocus() {
     const active = document.activeElement;
 
@@ -793,7 +790,6 @@ function setupPeopleSheet() {
 
 
 
-
 const settingScreens = {
     location: "location-screen",
     story: "story-screen",
@@ -840,7 +836,9 @@ function setupLinks() {
 }
 
 
-
+/* ===================================================
+   8. PRIVACY SUMMARY (home screen)
+   =================================================== */
 
 function updateSummary() {
     const locationSetting = findSetting("locationAudience");
@@ -937,6 +935,8 @@ function setupProposals() {
 }
 
 
+
+
 function whatPersonCanSee(person) {
     const canSeeLocation = locationViewers().includes(person.name);
 
@@ -1012,155 +1012,360 @@ function setupPrivacyPreview() {
 
 
 
-let activeScenario = null;
-let scenarioResult = null;      // text shown after the user has chosen
-const seenScenarios = new Set(); // info is only meant to be shown once
+const snapBackgrounds = [
+    ["#fffc00", "#ffb800"],
+    ["#43e97b", "#38f9d7"],
+    ["#30cfd0", "#330867"]
+];
 
-const scenarios = {
-    map: {
-        kind: "choice",
-        button: "📍 Åbn Snap Map",
-        action: "📍 Du åbner Snap Map for første gang",
-        question: "Hvem må se, hvor du er?",
-        setting: "locationAudience",
-        confirm: "Gem",
-        done: () => findSetting("locationAudience").who(),
-        later: "Du kan altid ændre det – og vælge personerne – under Min placering."
-    },
+/* Friends who share their location with the test user (shown on the map) */
+const mapFriends = [
+    { name: "Safiya", top: 28, left: 22 },
+    { name: "Emil", top: 62, left: 70 },
+    { name: "Anna", top: 40, left: 78 }
+];
 
-    story: {
-        kind: "choice",
-        button: "📷 Del din første Story",
-        action: "📷 Du er ved at dele din første Story",
-        question: "Hvem skal kunne se din Story?",
-        setting: "storyAudience",
-        confirm: "Del Story",
-        done: () => `Din Story er delt. ${findSetting("storyAudience").who()}`,
-        later: "Du kan altid ændre det under Mine Stories."
-    },
+function newSimState() {
+    return {
+        firstTime: { story: true, map: true },  // privacy info only the first time
+        draft: { image: null, text: "", bg: 0, colors: snapBackgrounds[0] },
+        sendTo: { story: true, friends: [] },
+        sendStep: "choose",
+        myStory: null,
+        friendRequest: true
+    };
+}
 
-    friend: {
-        kind: "request",
-        button: "👤 Få en venneanmodning",
-        action: "👤 Alex vil gerne være din ven",
-        person: "Alex"
-    }
-};
+let sim = newSimState();
+let dialogTrigger = null;
+
+
+/* ---------- Dialog (pop-up from the bottom) ---------- */
+
+function openDialog(html, trigger) {
+    if (trigger) dialogTrigger = trigger;
+
+    document.getElementById("sim-dialog-body").innerHTML = html;
+    document.getElementById("sim-dialog").hidden = false;
+
+    const first = document.querySelector("#sim-dialog-body button, #sim-dialog-body input");
+    if (first) first.focus();
+}
 
 function closeScenario() {
-    activeScenario = null;
-    scenarioResult = null;
-    renderScenario();
+    const dialog = document.getElementById("sim-dialog");
+    if (!dialog || dialog.hidden) return;
+
+    dialog.hidden = true;
+
+    if (dialogTrigger && document.body.contains(dialogTrigger)) {
+        dialogTrigger.focus();
+    }
 }
 
-function scenarioFooter(scenario) {
-    const repeatNote = seenScenarios.has(activeScenario)
-        ? `<p class="scenario-note">I den rigtige app ville denne besked kun blive vist første gang.</p>`
-        : "";
+function showToast(text) {
+    const toast = document.getElementById("sim-toast");
+    toast.textContent = text;
+    toast.hidden = false;
 
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => { toast.hidden = true; }, 4500);
+}
+
+function dialogHeader(title) {
     return `
-        ${scenario.later ? `<p class="scenario-note">${scenario.later}</p>` : ""}
-        ${repeatNote}
+        <div class="sheet-header">
+            <h2 id="sim-dialog-title">${title}</h2>
+            <button type="button" class="sheet-close" data-sim-close aria-label="Luk">
+                ${icon("x", 18)}
+            </button>
+        </div>
     `;
 }
 
-function renderScenarioList() {
+function choiceOptionsHTML(setting) {
     return `
-        <div class="scenario-actions">
-            ${Object.entries(scenarios).map(([id, scenario]) => `
-                <button type="button"
-                        class="scenario-button"
-                        data-scenario="${id}">
-                    ${scenario.button}
-                </button>
+        <fieldset class="scenario-options">
+            <legend class="sr-only">${setting.title}</legend>
+            ${setting.options.map(option => `
+                <label class="scenario-option">
+                    <input type="radio"
+                           name="sim-choice"
+                           value="${option.value}"
+                           ${String(privacyState[setting.id]) === option.value ? "checked" : ""}>
+                    <span>${option.label}</span>
+                </label>
             `).join("")}
+        </fieldset>
+    `;
+}
+
+function readChoice(settingId) {
+    const choice = document.querySelector('#sim-dialog input[name="sim-choice"]:checked');
+    if (choice) privacyState[settingId] = parseValue(choice.value);
+}
+
+
+/* ---------- Camera: make a snap ---------- */
+
+function snapPreviewHTML(snap, large = false) {
+    const background = snap.image
+        ? `background-image: url('${snap.image}')`
+        : `background: linear-gradient(160deg, ${snap.colors[0]}, ${snap.colors[1]})`;
+
+    return `
+        <div class="sim-story-preview ${large ? "large" : ""}" style="${background}">
+            ${snap.text ? `<span class="sim-story-text">${escapeHTML(snap.text)}</span>` : ""}
         </div>
     `;
 }
 
-function renderScenarioResult(scenario) {
-    return `
-        <p class="scenario-action">${scenario.action}</p>
-        <div class="scenario-result">
-            ${icon("check", 18)}
-            <p>${scenarioResult}</p>
-        </div>
-        <div class="scenario-actions">
-            ${scenario.setting ? `
-                <button type="button"
-                        class="scenario-button"
-                        data-open-setting="${scenario.setting}">
-                    Se indstillingen
-                </button>` : ""}
-            <button type="button"
-                    class="scenario-button secondary"
-                    data-dismiss-scenario>
-                Luk
-            </button>
-        </div>
-    `;
-}
+function renderCamera() {
+    const draft = sim.draft;
 
-function renderChoiceScenario(scenario) {
-    const setting = findSetting(scenario.setting);
+    document.getElementById("sim-camera").innerHTML = `
+        ${snapPreviewHTML(draft)}
 
-    return `
-        <p class="scenario-action">${scenario.action}</p>
-
-        <div class="scenario-guidance">
-            <strong>${scenario.question}</strong>
-
-            <fieldset class="scenario-options">
-                <legend class="sr-only">${scenario.question}</legend>
-                ${setting.options.map(option => `
-                    <label class="scenario-option">
-                        <input type="radio"
-                               name="scenario-choice"
-                               value="${option.value}"
-                               ${String(privacyState[setting.id]) === option.value ? "checked" : ""}>
-                        <span>${option.label}</span>
-                    </label>
+        <div class="sim-composer-tools">
+            <label class="scenario-button sim-file">
+                ${icon("image", 16)} Vælg billede
+                <input type="file" accept="image/*" data-sim-image class="sr-only">
+            </label>
+            <div class="sim-swatches" aria-label="Baggrund">
+                ${snapBackgrounds.map((colors, index) => `
+                    <button type="button"
+                            class="sim-swatch"
+                            data-sim-bg="${index}"
+                            aria-label="Baggrund ${index + 1}"
+                            aria-pressed="${!draft.image && draft.bg === index}"
+                            style="background: linear-gradient(160deg, ${colors[0]}, ${colors[1]})"></button>
                 `).join("")}
-            </fieldset>
-
-            <p class="scenario-current">Lige nu: ${setting.who()}</p>
+            </div>
         </div>
 
-        <div class="scenario-actions">
-            <button type="button"
-                    class="scenario-button primary"
-                    data-scenario-confirm>
-                ${scenario.confirm}
-            </button>
-            <button type="button"
-                    class="scenario-button secondary"
-                    data-dismiss-scenario>
-                Ikke nu
-            </button>
-        </div>
+        <input type="text"
+               class="people-search"
+               data-sim-text
+               maxlength="60"
+               value="${escapeHTML(draft.text)}"
+               placeholder="Skriv noget på din snap…"
+               aria-label="Tekst på din snap">
 
-        ${scenarioFooter(scenario)}
+        <p class="scenario-note">Billedet bliver kun vist her på din egen skærm – det bliver ikke sendt nogen steder.</p>
+
+        <button type="button" class="scenario-button primary sim-send" data-sim-send>
+            ${icon("send", 16)} Send til…
+        </button>
     `;
 }
 
-function renderRequestScenario(scenario) {
-    /* what would Alex see if accepted as a friend? */
-    const newFriend = { name: scenario.person, friend: true, contact: false };
-    const sees = whatPersonCanSee(newFriend);
+function renderSimExtras() {
+    document.getElementById("sim-badge").hidden = !sim.friendRequest;
 
+    document.getElementById("sim-my-story").innerHTML = sim.myStory
+        ? `
+            <button type="button" class="sim-story-tile" data-sim-my-story>
+                ${snapPreviewHTML(sim.myStory)}
+                <span><strong>Min Story</strong><small>Tryk for at se, hvem der kan se den</small></span>
+            </button>
+        `
+        : "";
+}
+
+/* Called by refreshAll() whenever a setting changes */
+function renderScenario() {
+    if (!document.getElementById("sim-camera")) return;
+
+    renderSimExtras();
+}
+
+
+/* ---------- Send to: Story and/or friends ---------- */
+
+function renderSendDialog() {
+    const story = findSetting("storyAudience");
+
+    if (sim.sendStep === "audience") {
+        openDialog(`
+            ${dialogHeader("Din første Story")}
+            ${snapPreviewHTML(sim.draft)}
+            <div class="scenario-guidance">
+                <strong>Hvem skal kunne se din Story?</strong>
+                ${choiceOptionsHTML(story)}
+                <p>Du kan vælge personerne under Mine Stories.</p>
+            </div>
+            <div class="scenario-actions">
+                <button type="button" class="scenario-button primary" data-sim-send-now>Del Story</button>
+                <button type="button" class="scenario-button secondary" data-sim-send-step="choose">Tilbage</button>
+            </div>
+            <p class="scenario-note">Denne besked vises kun første gang.</p>
+        `);
+        return;
+    }
+
+    const quickFriends = friends.slice(0, 6);
+
+    openDialog(`
+        ${dialogHeader("Send til…")}
+
+        <button type="button"
+                class="person-row sim-send-option"
+                data-sim-toggle-story
+                aria-pressed="${sim.sendTo.story}">
+            <span class="setting-icon">${icon("eye", 16)}</span>
+            <span class="person-name">
+                <strong>Min Story</strong>
+                ${sim.firstTime.story ? "" : `<small>${story.who()}</small>`}
+            </span>
+            <span class="row-check" aria-hidden="true">${icon(sim.sendTo.story ? "check" : "plus", 16)}</span>
+        </button>
+
+        <p class="people-results-label">Venner</p>
+        <ul class="people-results">
+            ${quickFriends.map(name => {
+                const chosen = sim.sendTo.friends.includes(name);
+                return `
+                    <li>
+                        <button type="button"
+                                class="person-row"
+                                data-sim-toggle-friend="${name}"
+                                aria-pressed="${chosen}">
+                            <span class="avatar" aria-hidden="true">${name[0]}</span>
+                            <span class="person-name">${name}</span>
+                            <span class="row-check" aria-hidden="true">${icon(chosen ? "check" : "plus", 16)}</span>
+                        </button>
+                    </li>
+                `;
+            }).join("")}
+        </ul>
+
+        <div class="scenario-actions">
+            <button type="button" class="scenario-button primary" data-sim-send-next>
+                ${icon("send", 16)} Send
+            </button>
+        </div>
+    `);
+}
+
+function sendSnap() {
+    const parts = [];
+
+    if (sim.sendTo.story) {
+        sim.myStory = {
+            image: sim.draft.image,
+            text: sim.draft.text,
+            colors: sim.draft.colors,
+            who: findSetting("storyAudience").who(),
+            seenBy: storyViewers().slice(0, 9)
+        };
+        sim.firstTime.story = false;
+        parts.push(`Din Story er delt. ${sim.myStory.who}`);
+    }
+
+    if (sim.sendTo.friends.length > 0) {
+        parts.push(`Snap sendt til ${listNames(sim.sendTo.friends)}.`);
+    }
+
+    closeScenario();
+    sim.sendTo = { story: true, friends: [] };
+    sim.sendStep = "choose";
+    renderSimExtras();
+    showToast(parts.join(" "));
+}
+
+function showMyStory(trigger) {
+    const story = sim.myStory;
+
+    openDialog(`
+        ${dialogHeader("Min Story")}
+        ${snapPreviewHTML(story, true)}
+        <div class="scenario-guidance">
+            <p class="sim-audience-line">${icon("users", 15)} <span>${story.who}</span></p>
+            <p class="sim-audience-line">${icon("eye", 15)}
+                <span>Set af ${story.seenBy.length > 0 ? listNames(story.seenBy) : "ingen endnu"}</span>
+            </p>
+        </div>
+        <div class="scenario-actions">
+            <button type="button" class="scenario-button" data-open-setting="storyAudience">
+                Skift hvem der kan se din Story
+            </button>
+            <button type="button" class="scenario-button secondary" data-sim-delete-story>Slet</button>
+        </div>
+    `, trigger);
+}
+
+
+/* ---------- Snap Map: first visit asks who can see you ---------- */
+
+function renderMap() {
+    const setting = findSetting("locationAudience");
+
+    if (sim.firstTime.map) {
+        openDialog(`
+            ${dialogHeader("Snap Map")}
+            <div class="scenario-guidance">
+                <strong>Hvem må se, hvor du er?</strong>
+                <p>På kortet kan dine venner se, hvor du er, når du bruger appen.</p>
+                ${choiceOptionsHTML(setting)}
+                <p>Du kan vælge personerne under Min placering.</p>
+            </div>
+            <div class="scenario-actions">
+                <button type="button" class="scenario-button primary" data-sim-save-map>Gem og åbn kortet</button>
+            </div>
+            <p class="scenario-note">Denne besked vises kun første gang.</p>
+        `);
+        return;
+    }
+
+    const hidden = locationViewers().length === 0;
+
+    openDialog(`
+        ${dialogHeader("Snap Map")}
+        <div class="sim-map" role="img" aria-label="Kort med dine venners placering">
+            ${mapFriends.map(friend => `
+                <span class="sim-map-pin" style="top: ${friend.top}%; left: ${friend.left}%">
+                    <span class="avatar large" aria-hidden="true">${friend.name[0]}</span>
+                    <small>${friend.name}</small>
+                </span>
+            `).join("")}
+            <span class="sim-map-pin me ${hidden ? "ghost" : ""}" style="top: 50%; left: 45%">
+                <span class="avatar large" aria-hidden="true">${hidden ? icon("ghost", 22) : "T"}</span>
+                <small>${hidden ? "Du (usynlig)" : "Dig"}</small>
+            </span>
+        </div>
+        <div class="scenario-guidance">
+            <p class="sim-audience-line">${icon("map-pin", 15)} <span>${setting.who()}</span></p>
+        </div>
+        <div class="scenario-actions">
+            <button type="button" class="scenario-button" data-open-setting="locationAudience">
+                Skift hvem der kan se dig
+            </button>
+        </div>
+    `);
+}
+
+
+/* ---------- Friend request from someone unknown ---------- */
+
+function renderFriendRequest() {
+    if (!sim.friendRequest) {
+        return `
+            ${dialogHeader("Tilføj venner")}
+            <p class="sim-empty">Ingen nye venneanmodninger.</p>
+        `;
+    }
+
+    const sees = whatPersonCanSee({ name: "Alex", friend: true, contact: false });
     const canSeeLocation =
         privacyState.locationAudience === "friends" ||
         privacyState.locationAudience === "except";
 
     const item = (can, text) => `
-        <li class="${can ? "can" : "cannot"}">
-            ${icon(can ? "check" : "x", 15)} ${text}
-        </li>
+        <li class="${can ? "can" : "cannot"}">${icon(can ? "check" : "x", 15)} ${text}</li>
     `;
 
     return `
-        <p class="scenario-action">${scenario.action}</p>
-
+        ${dialogHeader("Venneanmodning")}
         <div class="person-card">
             <span class="avatar large" aria-hidden="true">A</span>
             <div>
@@ -1172,11 +1377,7 @@ function renderRequestScenario(scenario) {
                 </ul>
             </div>
         </div>
-
-        <p class="scenario-warning">
-            I har ingen fælles venner. Tilføj kun folk, du kender i virkeligheden.
-        </p>
-
+        <p class="scenario-warning">I har ingen fælles venner. Tilføj kun folk, du kender i virkeligheden.</p>
         <div class="scenario-guidance">
             <strong>Hvis du siger ja, kan Alex:</strong>
             <ul class="access-list compact">
@@ -1185,86 +1386,160 @@ function renderRequestScenario(scenario) {
                 ${item(canSeeLocation, "Se hvor du er på Snap Map")}
             </ul>
         </div>
-
         <div class="scenario-actions">
-            <button type="button" class="scenario-button primary" data-scenario-answer="accept">Tilføj</button>
-            <button type="button" class="scenario-button" data-scenario-answer="decline">Ignorer</button>
+            <button type="button" class="scenario-button primary" data-sim-answer="accept">Tilføj</button>
+            <button type="button" class="scenario-button" data-sim-answer="decline">Ignorer</button>
         </div>
-
-        ${!privacyState.findFriends ? "" : `
-            <button type="button" class="text-link" data-open-setting="findFriends">
-                Vil du ikke foreslås til fremmede?
-            </button>`}
-
-        ${scenarioFooter(scenario)}
     `;
 }
 
-const scenarioAnswers = {
-    accept: "Alex er nu din ven. Du kan altid fjerne en ven igen under Venner.",
+const simAnswers = {
+    accept: "Alex er nu din ven. Du kan altid fjerne en ven igen.",
     decline: "Anmodningen er ignoreret. Alex får ikke besked om det."
 };
 
-function renderScenario() {
-    const container = document.getElementById("scenario");
-    const scenario = scenarios[activeScenario];
 
-    if (!scenario) {
-        container.innerHTML = renderScenarioList();
-        return;
-    }
-
-    if (scenarioResult) {
-        container.innerHTML = renderScenarioResult(scenario);
-        return;
-    }
-
-    container.innerHTML = scenario.kind === "choice"
-        ? renderChoiceScenario(scenario)
-        : renderRequestScenario(scenario);
-}
+/* ---------- Event handling ---------- */
 
 function setupScenarios() {
-    const container = document.getElementById("scenario");
+    const screen = document.getElementById("try-screen");
+    const dialog = document.getElementById("sim-dialog");
 
-    container.addEventListener("click", event => {
-        const startButton = event.target.closest("[data-scenario]");
+    renderCamera();
 
-        if (startButton) {
-            activeScenario = startButton.dataset.scenario;
-            scenarioResult = null;
-            renderScenario();
-            seenScenarios.add(activeScenario);
-            return;
+    screen.addEventListener("click", event => {
+        const background = event.target.closest("[data-sim-bg]");
+        if (background) {
+            sim.draft.image = null;
+            sim.draft.bg = Number(background.dataset.simBg);
+            sim.draft.colors = snapBackgrounds[sim.draft.bg];
+            return renderCamera();
         }
 
-        if (event.target.closest("[data-dismiss-scenario]")) {
-            closeScenario();
-            return;
+        const send = event.target.closest("[data-sim-send]");
+        if (send) {
+            dialogTrigger = send;
+            sim.sendStep = "choose";
+            return renderSendDialog();
         }
 
-        if (event.target.closest("[data-scenario-confirm]")) {
-            const scenario = scenarios[activeScenario];
-            const choice = container.querySelector('input[name="scenario-choice"]:checked');
-
-            if (choice) {
-                privacyState[scenario.setting] = parseValue(choice.value);
-            }
-
-            scenarioResult = scenario.done();
-            refreshAll();
-            return;
+        const map = event.target.closest("[data-sim-map]");
+        if (map) {
+            dialogTrigger = map;
+            return renderMap();
         }
 
-        const answer = event.target.closest("[data-scenario-answer]");
+        const requests = event.target.closest("[data-sim-requests]");
+        if (requests) return openDialog(renderFriendRequest(), requests);
 
-        if (answer) {
-            scenarioResult = scenarioAnswers[answer.dataset.scenarioAnswer];
-            renderScenario();
+        const myStory = event.target.closest("[data-sim-my-story]");
+        if (myStory) return showMyStory(myStory);
+
+        if (event.target.closest("#sim-reset")) {
+            sim = newSimState();
+            renderCamera();
+            renderSimExtras();
+            showToast("Testversionen er nulstillet. Beskederne vises igen første gang.");
         }
     });
-}
 
+    dialog.addEventListener("click", event => {
+        if (event.target === dialog || event.target.closest("[data-sim-close]")) {
+            return closeScenario();
+        }
+
+        if (event.target.closest("[data-sim-toggle-story]")) {
+            sim.sendTo.story = !sim.sendTo.story;
+            return renderSendDialog();
+        }
+
+        const friend = event.target.closest("[data-sim-toggle-friend]");
+        if (friend) {
+            const name = friend.dataset.simToggleFriend;
+            sim.sendTo.friends = sim.sendTo.friends.includes(name)
+                ? sim.sendTo.friends.filter(person => person !== name)
+                : [...sim.sendTo.friends, name];
+            return renderSendDialog();
+        }
+
+        if (event.target.closest("[data-sim-send-next]")) {
+            if (!sim.sendTo.story && sim.sendTo.friends.length === 0) {
+                return showToast("Vælg Min Story eller mindst én ven.");
+            }
+            if (sim.sendTo.story && sim.firstTime.story) {
+                sim.sendStep = "audience";
+                return renderSendDialog();
+            }
+            return sendSnap();
+        }
+
+        const step = event.target.closest("[data-sim-send-step]");
+        if (step) {
+            sim.sendStep = step.dataset.simSendStep;
+            return renderSendDialog();
+        }
+
+        if (event.target.closest("[data-sim-send-now]")) {
+            readChoice("storyAudience");
+            refreshAll();
+            return sendSnap();
+        }
+
+        if (event.target.closest("[data-sim-save-map]")) {
+            readChoice("locationAudience");
+            sim.firstTime.map = false;
+            refreshAll();
+            return renderMap();
+        }
+
+        if (event.target.closest("[data-sim-delete-story]")) {
+            sim.myStory = null;
+            closeScenario();
+            renderSimExtras();
+            return showToast("Din Story er slettet.");
+        }
+
+        const answer = event.target.closest("[data-sim-answer]");
+        if (answer) {
+            sim.friendRequest = false;
+            closeScenario();
+            renderSimExtras();
+            showToast(simAnswers[answer.dataset.simAnswer]);
+        }
+    });
+
+    /* snap text and picture */
+    screen.addEventListener("input", event => {
+        if (!event.target.matches("[data-sim-text]")) return;
+
+        sim.draft.text = event.target.value;
+        const preview = screen.querySelector("#sim-camera .sim-story-text");
+
+        if (preview) {
+            preview.textContent = sim.draft.text;
+        } else if (sim.draft.text) {
+            screen.querySelector("#sim-camera .sim-story-preview").insertAdjacentHTML(
+                "beforeend",
+                `<span class="sim-story-text">${escapeHTML(sim.draft.text)}</span>`
+            );
+        }
+    });
+
+    screen.addEventListener("change", event => {
+        if (!event.target.matches("[data-sim-image]")) return;
+
+        const file = event.target.files[0];
+        if (!file || !file.type.startsWith("image/")) return;
+
+        // a local preview - the picture never leaves the browser
+        sim.draft.image = URL.createObjectURL(file);
+        renderCamera();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !dialog.hidden) closeScenario();
+    });
+}
 
 
 
@@ -1314,7 +1589,7 @@ const helpTopics = [
 ];
 
 
-/* FORGIVING SEARCH
+/* SEARCH
    - ignores capital letters, accents and punctuation
    - ignores filler words like "hvem", "kan", "se", "min"
    - accepts small spelling mistakes ("lokaton", "beskd")
@@ -1452,7 +1727,6 @@ function setupSearch() {
         renderHelpResults(search.value);
     });
 }
-
 
 
 
