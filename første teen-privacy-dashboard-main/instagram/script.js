@@ -4,13 +4,12 @@
 /* Builds a realistic list of test names.
    The first six are "best friends / recent contacts" and are
    shown first as suggestions; the rest get a last-name initial. */
-const firstNames = [ 
+const firstNames = [
     "Safiya", "Emil", "Anna", "Jonas", "Maja", "Oliver", "Freja", "William",
     "Ida", "Noah", "Clara", "Leyla", "Musa", "Victor", "Alma", "Oscar",
     "Karla", "Carl", "Laura", "Malthe", "Josefine", "Magnus", "Emma", "Elias",
     "Ahmad", "Frederik", "Mathilde", "August", "Liva", "Alfred"
 ];
-
 
 function makeTestPeople(count) {
     const names = firstNames.slice(0, 6);
@@ -39,7 +38,7 @@ const people = {
 const privacyState = {
     privateAccount: true,
     locationAudience: "none",
-    locationSelected: ["Sa"],
+    locationSelected: ["Safiya"],
     storyAudience: "followers",
     storyHiddenFrom: ["Jonas"],
     tags: "following",
@@ -68,7 +67,6 @@ const audiences = {
 
 
 
-
 const iconPaths = {
     shield: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/> `,
     lock: `<rect x="5" y="10" width="14" height="11" rx="2"/> <path d="M8 10V7a4 4 0 0 1 8 0v3"/> `,
@@ -85,6 +83,7 @@ const iconPaths = {
     check: `<path d="m5 12 4 4L19 6"/>`,
     x: `<path d="M18 6 6 18M6 6l12 12"/>`,
     plus: `<path d="M12 5v14M5 12h14"/>`,
+    image: `<rect x="3" y="5" width="18" height="14" rx="2"/> <circle cx="9" cy="10" r="2"/> <path d="m21 17-5-5-8 8"/>`,
     "map-pin": `<path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0z"/> <circle cx="12" cy="10" r="3"/>`,
     "user-plus": `<circle cx="9" cy="8" r="3"/> <path d="M3 20v-2a6 6 0 0 1 12 0v2"/> <path d="M19 8v6M16 11h6"/>`
 };
@@ -112,6 +111,7 @@ function renderIcons() {
         element.innerHTML = icon(element.dataset.icon);
     });
 }
+
 
 
 
@@ -151,9 +151,6 @@ function findSetting(id) {
 }
 
 
-/* ===================================================
-   4. SCREEN NAVIGATION
-   =================================================== */
 
 const screenTitles = {
     "home-screen": "Privatliv",
@@ -161,7 +158,8 @@ const screenTitles = {
     "activity-screen": "Min aktivitet",
     "family-screen": "Forældre og data",
     "settings-screen": "Alle indstillinger",
-    "help-screen": "Hjælp"
+    "help-screen": "Hjælp",
+    "try-screen": "Testversion af Instagram"
 };
 
 function showScreen(screenId) {
@@ -395,8 +393,6 @@ function locationViewers() {
 }
 
 
-
-
 let expandedSetting = null;
 
 function getCurrentOption(setting) {
@@ -414,10 +410,7 @@ function getStatusClass(setting) {
     return option && option.safe ? "status-safe" : "status-open";
 }
 
-/* "People picker" with search - Works for 5 or 500 people:
-   - chosen people are shown as removable chips at the top
-   - without a search: a few suggestions (best friends / recent)
-   - with a search: matching names */
+
 
 const SUGGESTION_COUNT = 6;
 const MAX_RESULTS = 8;
@@ -625,9 +618,6 @@ function renderSettings() {
             .join("");
 }
 
-/* Re-drawing replaces the HTML, so the element the user was
-   using (a search field or a person) loses focus. These two
-   functions put the focus back in the same place. */
 function rememberFocus() {
     const active = document.activeElement;
 
@@ -731,6 +721,7 @@ function setupSettings() {
             input.value ? "Resultater" : "Forslag – dem du skriver mest med";
     });
 }
+
 
 
 let sheetSetting = null;
@@ -885,6 +876,7 @@ function updateSummary() {
 }
 
 
+
 function whatPersonCanSee(person) {
     const isPublic = !privacyState.privateAccount;
     const canSeeProfile = isPublic || person.follower;
@@ -955,8 +947,6 @@ function setupProfilePreview() {
 }
 
 
-
-
 function renderTip() {
     document.getElementById("tip").innerHTML = `
         <p><strong>Vidste du det?</strong></p>
@@ -969,313 +959,557 @@ function renderTip() {
 
 
 
-let activeScenario = null;
-let scenarioResult = null;      // text shown after the user has chosen
-const seenScenarios = new Set(); // info is only meant to be shown once
 
-const scenarios = {
-    story: {
-        kind: "choice",
-        button: "📷 Del din første story",
-        action: "📷 Du er ved at dele din første story",
-        question: "Hvem skal kunne se din story?",
-        setting: "storyAudience",
-        confirm: "Del story",
-        done: () => `Din story er delt. ${findSetting("storyAudience").who()}`,
-        later: "Du kan altid ændre det under Hvem kan se mig?"
-    },
+const feedPosts = [
+    { id: "p1", author: "Safiya", kind: "Reel", emoji: "⚽", text: "Kamp i aftes – vi vandt!", colors: ["#f58529", "#dd2a7b"] },
+    { id: "p2", author: "Emil", kind: "Opslag", emoji: "🚲", text: "Endelig ny cykel", colors: ["#4facfe", "#00c6fb"] },
+    { id: "p3", author: "Anna", kind: "Reel", emoji: "🐈", text: "Min kat har opdaget sne", colors: ["#a18cd1", "#fbc2eb"] }
+];
 
-    like: {
-        kind: "choice",
-        button: "❤️ Lik en reel",
-        action: "❤️ Du har liket en reel for første gang",
-        question: "Dine venner kan se de reels, du liker, i fanen Venner. Hvem må se dem?",
-        setting: "likes",
-        confirm: "Gem valg",
-        done: () => findSetting("likes").who(),
-        later: "Du kan altid ændre det under Min aktivitet."
-    },
+const storyBackgrounds = [
+    ["#f58529", "#dd2a7b"],
+    ["#43e97b", "#38f9d7"],
+    ["#30cfd0", "#330867"]
+];
 
-    follow: {
-        kind: "request",
-        button: "👤 Få en følgeanmodning",
-        action: "👤 Alex vil gerne følge dig",
-        person: "Alex"
-    },
-
-    tag: {
-        kind: "tag",
-        button: "🏷️ Bliv tagget i et opslag",
-        action: "🏷️ Maja har tagget dig i et opslag"
-    }
+/* Requests waiting under the heart (notifications) */
+const simRequests = {
+    follow: { text: "<strong>alex_2009x</strong> vil gerne følge dig", button: "Se anmodning" },
+    tag: { text: "<strong>maja</strong> har tagget dig i et opslag", button: "Se opslag" }
 };
 
+function newSimState() {
+    return {
+        firstTime: { like: true, story: true },  // privacy info only the first time
+        liked: new Set(),
+        myStory: null,
+        pending: ["follow", "tag"],
+        notificationsOpen: false,
+        draft: null
+    };
+}
+
+let sim = newSimState();
+let dialogTrigger = null;
+
+
+/* ---------- Dialog (pop-up from the bottom) ---------- */
+
+function openDialog(html, trigger) {
+    if (trigger) dialogTrigger = trigger;
+
+    document.getElementById("sim-dialog-body").innerHTML = html;
+    document.getElementById("sim-dialog").hidden = false;
+
+    const first = document.querySelector("#sim-dialog-body button, #sim-dialog-body input");
+    if (first) first.focus();
+}
+
 function closeScenario() {
-    activeScenario = null;
-    scenarioResult = null;
-    renderScenario();
+    const dialog = document.getElementById("sim-dialog");
+    if (!dialog || dialog.hidden) return;
+
+    dialog.hidden = true;
+    sim.draft = null;
+
+    if (dialogTrigger && document.body.contains(dialogTrigger)) {
+        dialogTrigger.focus();
+    }
 }
 
-function scenarioFooter(scenario) {
-    const repeatNote = seenScenarios.has(activeScenario)
-        ? `<p class="scenario-note">I den rigtige app ville denne besked kun blive vist første gang.</p>`
-        : "";
+function showToast(text) {
+    const toast = document.getElementById("sim-toast");
+    toast.textContent = text;
+    toast.hidden = false;
 
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => { toast.hidden = true; }, 4500);
+}
+
+function dialogHeader(title) {
     return `
-        ${scenario.later ? `<p class="scenario-note">${scenario.later}</p>` : ""}
-        ${repeatNote}
+        <div class="sheet-header">
+            <h2 id="sim-dialog-title">${title}</h2>
+            <button type="button" class="sheet-close" data-sim-close aria-label="Luk">
+                ${icon("x", 18)}
+            </button>
+        </div>
     `;
 }
 
-function renderScenarioList() {
+function choiceOptionsHTML(setting) {
     return `
-        <div class="scenario-actions">
-            ${Object.entries(scenarios).map(([id, scenario]) => `
-                <button type="button"
-                        class="scenario-button"
-                        data-scenario="${id}">
-                    ${scenario.button}
-                </button>
+        <fieldset class="scenario-options">
+            <legend class="sr-only">${setting.title}</legend>
+            ${setting.options.map(option => `
+                <label class="scenario-option">
+                    <input type="radio"
+                           name="sim-choice"
+                           value="${option.value}"
+                           ${String(privacyState[setting.id]) === option.value ? "checked" : ""}>
+                    <span>${option.label}</span>
+                </label>
             `).join("")}
-        </div>
+        </fieldset>
     `;
 }
 
-function renderScenarioResult(scenario) {
-    return `
-        <p class="scenario-action">${scenario.action}</p>
-        <div class="scenario-result">
-            ${icon("check", 18)}
-            <p>${scenarioResult}</p>
-        </div>
-        <div class="scenario-actions">
-            ${scenario.setting ? `
-                <button type="button"
-                        class="scenario-button"
-                        data-open-setting="${scenario.setting}">
-                    Se indstillingen
-                </button>` : ""}
-            <button type="button"
-                    class="scenario-button secondary"
-                    data-dismiss-scenario>
-                Luk
-            </button>
-        </div>
-    `;
+function readChoice(settingId) {
+    const choice = document.querySelector('#sim-dialog input[name="sim-choice"]:checked');
+    if (choice) privacyState[settingId] = parseValue(choice.value);
 }
 
-function renderChoiceScenario(scenario) {
-    const setting = findSetting(scenario.setting);
+
+/* ---------- The feed ---------- */
+
+function storyPreviewHTML(story, large = false) {
+    const background = story.image
+        ? `background-image: url('${story.image}')`
+        : `background: linear-gradient(135deg, ${story.colors[0]}, ${story.colors[1]})`;
 
     return `
-        <p class="scenario-action">${scenario.action}</p>
-
-        <div class="scenario-guidance">
-            <strong>${scenario.question}</strong>
-
-            <fieldset class="scenario-options">
-                <legend class="sr-only">${scenario.question}</legend>
-                ${setting.options.map(option => `
-                    <label class="scenario-option">
-                        <input type="radio"
-                               name="scenario-choice"
-                               value="${option.value}"
-                               ${String(privacyState[setting.id]) === option.value ? "checked" : ""}>
-                        <span>${option.label}</span>
-                    </label>
-                `).join("")}
-            </fieldset>
-
-            <p class="scenario-current">Lige nu: ${setting.who()}</p>
+        <div class="sim-story-preview ${large ? "large" : ""}" style="${background}">
+            ${story.text ? `<span class="sim-story-text">${escapeHTML(story.text)}</span>` : ""}
         </div>
-
-        <div class="scenario-actions">
-            <button type="button"
-                    class="scenario-button primary"
-                    data-scenario-confirm>
-                ${scenario.confirm}
-            </button>
-            <button type="button"
-                    class="scenario-button secondary"
-                    data-dismiss-scenario>
-                Ikke nu
-            </button>
-        </div>
-
-        ${scenarioFooter(scenario)}
     `;
 }
 
-function renderRequestScenario(scenario) {
-    if (!privacyState.privateAccount) {
+function renderSimStories() {
+    const friends = ["Safiya", "Emil", "Anna", "Jonas", "Maja"];
+
+    document.getElementById("sim-stories").innerHTML = `
+        <button type="button" class="sim-story-ring mine ${sim.myStory ? "has-story" : ""}"
+                data-sim-my-story>
+            <span class="sim-ring">
+                <span class="avatar large" aria-hidden="true">T</span>
+                ${sim.myStory ? "" : `<span class="sim-plus" aria-hidden="true">${icon("plus", 12)}</span>`}
+            </span>
+            <span>${sim.myStory ? "Din story" : "Ny story"}</span>
+        </button>
+        ${friends.map(name => `
+            <span class="sim-story-ring">
+                <span class="sim-ring has-story">
+                    <span class="avatar large" aria-hidden="true">${name[0]}</span>
+                </span>
+                <span>${name}</span>
+            </span>
+        `).join("")}
+    `;
+}
+
+function renderSimNotifications() {
+    const badge = document.getElementById("sim-badge");
+    badge.textContent = sim.pending.length;
+    badge.hidden = sim.pending.length === 0;
+
+    const button = document.getElementById("sim-notifications-button");
+    button.setAttribute("aria-expanded", String(sim.notificationsOpen));
+
+    const panel = document.getElementById("sim-notifications");
+    panel.hidden = !sim.notificationsOpen;
+
+    panel.innerHTML = sim.pending.length === 0
+        ? `<p class="sim-empty">Ingen nye notifikationer.</p>`
+        : sim.pending.map(id => `
+            <div class="sim-notification">
+                <span class="avatar" aria-hidden="true">${id === "follow" ? "A" : "M"}</span>
+                <span>${simRequests[id].text}</span>
+                <button type="button" class="scenario-button" data-sim-request="${id}">
+                    ${simRequests[id].button}
+                </button>
+            </div>
+        `).join("");
+}
+
+function renderSimFeed() {
+    document.getElementById("sim-feed").innerHTML = feedPosts.map(post => {
+        const liked = sim.liked.has(post.id);
+
         return `
-            <p class="scenario-action">${scenario.action}</p>
+            <article class="sim-post">
+                <header class="sim-post-header">
+                    <span class="avatar" aria-hidden="true">${post.author[0]}</span>
+                    <strong>${post.author}</strong>
+                    <span class="sim-post-kind">${post.kind}</span>
+                </header>
+                <div class="sim-post-image"
+                     style="background: linear-gradient(135deg, ${post.colors[0]}, ${post.colors[1]})">
+                    <span aria-hidden="true">${post.emoji}</span>
+                </div>
+                <div class="sim-post-actions">
+                    <button type="button"
+                            class="sim-like ${liked ? "liked" : ""}"
+                            data-sim-like="${post.id}"
+                            aria-pressed="${liked}"
+                            aria-label="${liked ? "Fjern like" : "Lik"} ${post.author}s ${post.kind.toLowerCase()}">
+                        ${icon("heart", 22)}
+                    </button>
+                </div>
+                <p class="sim-post-text"><strong>${post.author}</strong> ${post.text}</p>
+            </article>
+        `;
+    }).join("");
+}
+
+/* Called by refreshAll() whenever a setting changes */
+function renderScenario() {
+    if (!document.getElementById("sim-feed")) return;
+
+    renderSimStories();
+    renderSimNotifications();
+    renderSimFeed();
+}
+
+
+/* ---------- Liking: first like on a reel shows who can see it ---------- */
+
+function likePost(postId, button) {
+    const post = feedPosts.find(p => p.id === postId);
+
+    if (sim.liked.has(postId)) {
+        sim.liked.delete(postId);
+        renderSimFeed();
+        return;
+    }
+
+    sim.liked.add(postId);
+    renderSimFeed();
+
+    if (post.kind === "Reel" && sim.firstTime.like) {
+        sim.firstTime.like = false;
+        const setting = findSetting("likes");
+
+        openDialog(`
+            ${dialogHeader("Du har liket en reel")}
             <div class="scenario-guidance">
-                <strong>Din profil er offentlig</strong>
-                <p>Alle kan følge dig uden at spørge først. Gør din profil privat for selv at godkende nye følgere.</p>
+                <strong>Dine venner kan se de reels, du liker, i fanen Venner.</strong>
+                <p>Lige nu: ${setting.who()}</p>
+                <p><strong>Hvem må se dine likes på reels?</strong></p>
+                ${choiceOptionsHTML(setting)}
             </div>
             <div class="scenario-actions">
-                <button type="button" class="scenario-button primary" data-open-setting="privateAccount">
-                    Gør min profil privat
-                </button>
-                <button type="button" class="scenario-button secondary" data-dismiss-scenario>Luk</button>
+                <button type="button" class="scenario-button primary" data-sim-save-likes>Gem</button>
+            </div>
+            <p class="scenario-note">Du kan altid ændre det under Min aktivitet. Denne besked vises kun første gang.</p>
+        `, button);
+    }
+}
+
+
+/* ---------- Making and sharing a story ---------- */
+
+function storyAudienceLine() {
+    const setting = findSetting("storyAudience");
+    return `
+        <p class="sim-audience-line">
+            ${icon("users", 15)}
+            <span>${setting.who()}</span>
+            <button type="button" class="text-link inline" data-sim-story-step="audience">Skift</button>
+        </p>
+    `;
+}
+
+function renderComposer() {
+    const draft = sim.draft;
+
+    if (draft.step === "audience") {
+        const setting = findSetting("storyAudience");
+
+        openDialog(`
+            ${dialogHeader(sim.firstTime.story ? "Din første story" : "Hvem kan se din story?")}
+            ${storyPreviewHTML(draft)}
+            <div class="scenario-guidance">
+                <strong>Hvem skal kunne se din story?</strong>
+                ${choiceOptionsHTML(setting)}
+                ${privacyState.storyHiddenFrom.length > 0
+                    ? `<p>Skjult for ${listNames(privacyState.storyHiddenFrom)}.</p>`
+                    : ""}
+            </div>
+            <div class="scenario-actions">
+                <button type="button" class="scenario-button primary" data-sim-share>Del story</button>
+                <button type="button" class="scenario-button secondary" data-sim-story-step="compose">Tilbage</button>
+            </div>
+            <p class="scenario-note">
+                ${sim.firstTime.story ? "Denne besked vises kun første gang. " : ""}
+                Du kan altid ændre det under Hvem kan se mig?
+            </p>
+        `);
+        return;
+    }
+
+    openDialog(`
+        ${dialogHeader("Ny story")}
+        ${storyPreviewHTML(draft)}
+
+        <div class="sim-composer-tools">
+            <label class="scenario-button sim-file">
+                ${icon("image", 16)} Vælg billede
+                <input type="file" accept="image/*" data-sim-image class="sr-only">
+            </label>
+            <div class="sim-swatches" aria-label="Baggrund">
+                ${storyBackgrounds.map((colors, index) => `
+                    <button type="button"
+                            class="sim-swatch"
+                            data-sim-bg="${index}"
+                            aria-label="Baggrund ${index + 1}"
+                            aria-pressed="${!draft.image && draft.bg === index}"
+                            style="background: linear-gradient(135deg, ${colors[0]}, ${colors[1]})"></button>
+                `).join("")}
+            </div>
+        </div>
+
+        <input type="text"
+               class="people-search"
+               data-sim-text
+               maxlength="60"
+               value="${escapeHTML(draft.text)}"
+               placeholder="Skriv noget på din story…"
+               aria-label="Tekst på din story">
+
+        <p class="scenario-note">Billedet bliver kun vist her på din egen skærm – det bliver ikke sendt nogen steder.</p>
+
+        ${sim.firstTime.story ? "" : storyAudienceLine()}
+
+        <div class="scenario-actions">
+            <button type="button" class="scenario-button primary" data-sim-story-next>Del</button>
+        </div>
+    `);
+}
+
+function startStory(trigger) {
+    sim.draft = { step: "compose", image: null, text: "", bg: 0, colors: storyBackgrounds[0] };
+    dialogTrigger = trigger;
+    renderComposer();
+}
+
+function shareStory() {
+    const viewers = storyViewers() || people.followers;
+
+    sim.myStory = {
+        image: sim.draft.image,
+        text: sim.draft.text,
+        colors: sim.draft.colors,
+        who: findSetting("storyAudience").who(),
+        seenBy: viewers.slice(0, 9)
+    };
+    sim.firstTime.story = false;
+
+    closeScenario();
+    renderSimStories();
+    showToast(`Din story er delt. ${sim.myStory.who}`);
+}
+
+function showMyStory(trigger) {
+    const story = sim.myStory;
+
+    openDialog(`
+        ${dialogHeader("Din story")}
+        ${storyPreviewHTML(story, true)}
+        <div class="scenario-guidance">
+            <p class="sim-audience-line">${icon("users", 15)} <span>${story.who}</span></p>
+            <p class="sim-audience-line">${icon("eye", 15)}
+                <span>Set af ${story.seenBy.length > 0 ? listNames(story.seenBy) : "ingen endnu"}</span>
+            </p>
+        </div>
+        <div class="scenario-actions">
+            <button type="button" class="scenario-button" data-open-setting="storyAudience">
+                Skift hvem der kan se dine stories
+            </button>
+            <button type="button" class="scenario-button secondary" data-sim-delete-story>Slet story</button>
+        </div>
+    `, trigger);
+}
+
+
+/* ---------- Requests: follow request and tag ---------- */
+
+function renderRequest(id) {
+    if (id === "follow") {
+        const sees = whatPersonCanSee({ name: "Alex", follower: true });
+        const item = (can, text) => `
+            <li class="${can ? "can" : "cannot"}">${icon(can ? "check" : "x", 15)} ${text}</li>
+        `;
+
+        return `
+            ${dialogHeader("Følgeanmodning")}
+            <div class="person-card">
+                <span class="avatar large" aria-hidden="true">A</span>
+                <div>
+                    <strong>alex_2009x</strong>
+                    <ul class="person-facts">
+                        <li>0 fælles følgere</li>
+                        <li>Kontoen er 2 uger gammel</li>
+                        <li>Ingen opslag</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="scenario-warning">I har ingen fælles følgere. Godkend kun folk, du kender i virkeligheden.</p>
+            <div class="scenario-guidance">
+                <strong>Hvis du godkender, kan Alex se:</strong>
+                <ul class="access-list compact">
+                    ${item(sees.posts.can, "Dine opslag")}
+                    ${item(sees.story.can, "Dine stories")}
+                    ${item(sees.location.can, "Hvor du er")}
+                    ${item(true, "Hvem du følger, og hvem der følger dig")}
+                </ul>
+            </div>
+            <div class="scenario-actions">
+                <button type="button" class="scenario-button primary" data-sim-answer="accept" data-sim-for="follow">Godkend</button>
+                <button type="button" class="scenario-button" data-sim-answer="decline" data-sim-for="follow">Afvis</button>
             </div>
         `;
     }
 
-    const newFollower = { name: scenario.person, follower: true };
-    const sees = whatPersonCanSee(newFollower);
-
-    const item = (can, text) => `
-        <li class="${can ? "can" : "cannot"}">
-            ${icon(can ? "check" : "x", 15)} ${text}
-        </li>
-    `;
-
     return `
-        <p class="scenario-action">${scenario.action}</p>
-
-        <div class="person-card">
-            <span class="avatar large" aria-hidden="true">A</span>
-            <div>
-                <strong>alex_2009x</strong>
-                <ul class="person-facts">
-                    <li>0 fælles følgere</li>
-                    <li>Kontoen er 2 uger gammel</li>
-                    <li>Ingen opslag</li>
-                </ul>
-            </div>
+        ${dialogHeader("Du er tagget i et opslag")}
+        <div class="sim-post-image small" style="background: linear-gradient(135deg, #f6d365, #fda085)">
+            <span aria-hidden="true">🎂</span>
         </div>
-
-        <p class="scenario-warning">
-            I har ingen fælles følgere. Godkend kun folk, du kender i virkeligheden.
-        </p>
-
         <div class="scenario-guidance">
-            <strong>Hvis du godkender, kan Alex se:</strong>
-            <ul class="access-list compact">
-                ${item(sees.posts.can, "Dine opslag")}
-                ${item(sees.story.can, "Dine stories")}
-                ${item(sees.location.can, "Hvor du er")}
-                ${item(true, "Hvem du følger, og hvem der følger dig")}
-            </ul>
+            <strong>maja har tagget dig</strong>
+            <p>${privacyState.approveTags
+                ? "Fordi du godkender tags, bliver opslaget først vist på din profil, hvis du siger ja."
+                : "Opslaget bliver vist på din profil under Tagget, og Majas følgere kan trykke sig videre til dig."}</p>
         </div>
-
-        <div class="scenario-actions">
-            <button type="button" class="scenario-button primary" data-scenario-answer="accept">Godkend</button>
-            <button type="button" class="scenario-button" data-scenario-answer="decline">Afvis</button>
-        </div>
-
-        ${scenarioFooter(scenario)}
-    `;
-}
-
-function renderTagScenario(scenario) {
-    const approveText = privacyState.approveTags
-        ? "Fordi du godkender tags, bliver det først vist på din profil, hvis du siger ja."
-        : "Opslaget bliver vist på din profil under Tagget, og Majas følgere kan trykke sig videre til dig.";
-
-    return `
-        <p class="scenario-action">${scenario.action}</p>
-
-        <div class="scenario-guidance">
-            <strong>Hvad vil du gøre med tagget?</strong>
-            <p>${approveText}</p>
-        </div>
-
         <div class="scenario-actions stacked">
-            <button type="button" class="scenario-button" data-scenario-answer="show">
-                ${icon("check", 16)} Vis på min profil
-            </button>
-            <button type="button" class="scenario-button" data-scenario-answer="hide">
-                ${icon("eye", 16)} Skjul fra min profil
-            </button>
-            <button type="button" class="scenario-button" data-scenario-answer="remove">
-                ${icon("x", 16)} Fjern mit navn fra opslaget
-            </button>
+            <button type="button" class="scenario-button" data-sim-answer="show" data-sim-for="tag">${icon("check", 16)} Vis på min profil</button>
+            <button type="button" class="scenario-button" data-sim-answer="hide" data-sim-for="tag">${icon("eye", 16)} Skjul fra min profil</button>
+            <button type="button" class="scenario-button" data-sim-answer="remove" data-sim-for="tag">${icon("x", 16)} Fjern mit navn fra opslaget</button>
         </div>
-
         ${!privacyState.approveTags ? `
             <button type="button" class="text-link" data-open-setting="approveTags">
                 Vil du selv godkende tags fremover?
             </button>` : ""}
-
-        ${scenarioFooter(scenario)}
     `;
 }
 
-const scenarioAnswers = {
-    accept: "Alex følger dig nu. Du kan altid fjerne en følger igen under din profil.",
+const simAnswers = {
+    accept: "Alex følger dig nu. Du kan altid fjerne en følger igen.",
     decline: "Anmodningen er afvist. Alex får ikke besked om det.",
     show: "Opslaget bliver vist på din profil under Tagget.",
     hide: "Opslaget er skjult fra din profil, men dit navn står stadig på Majas opslag.",
     remove: "Dit navn er fjernet fra Majas opslag."
 };
 
-function renderScenario() {
-    const container = document.getElementById("scenario");
-    const scenario = scenarios[activeScenario];
 
-    if (!scenario) {
-        container.innerHTML = renderScenarioList();
-        return;
-    }
-
-    if (scenarioResult) {
-        container.innerHTML = renderScenarioResult(scenario);
-        return;
-    }
-
-    const renderers = {
-        choice: renderChoiceScenario,
-        request: renderRequestScenario,
-        tag: renderTagScenario
-    };
-
-    container.innerHTML = renderers[scenario.kind](scenario);
-}
+/* ---------- Event handling ---------- */
 
 function setupScenarios() {
-    const container = document.getElementById("scenario");
+    const screen = document.getElementById("try-screen");
+    const dialog = document.getElementById("sim-dialog");
 
-    container.addEventListener("click", event => {
-        const startButton = event.target.closest("[data-scenario]");
+    screen.addEventListener("click", event => {
+        const like = event.target.closest("[data-sim-like]");
+        if (like) return likePost(like.dataset.simLike, like);
 
-        if (startButton) {
-            activeScenario = startButton.dataset.scenario;
-            scenarioResult = null;
+        if (event.target.closest("[data-sim-my-story]")) {
+            const trigger = event.target.closest("[data-sim-my-story]");
+            return sim.myStory ? showMyStory(trigger) : startStory(trigger);
+        }
+
+        if (event.target.closest("#sim-notifications-button")) {
+            sim.notificationsOpen = !sim.notificationsOpen;
+            return renderSimNotifications();
+        }
+
+        const request = event.target.closest("[data-sim-request]");
+        if (request) return openDialog(renderRequest(request.dataset.simRequest), request);
+
+        if (event.target.closest("#sim-reset")) {
+            sim = newSimState();
             renderScenario();
-            seenScenarios.add(activeScenario);
-            return;
-        }
-
-        if (event.target.closest("[data-dismiss-scenario]")) {
-            closeScenario();
-            return;
-        }
-
-        if (event.target.closest("[data-scenario-confirm]")) {
-            const scenario = scenarios[activeScenario];
-            const choice = container.querySelector('input[name="scenario-choice"]:checked');
-
-            if (choice) {
-                privacyState[scenario.setting] = parseValue(choice.value);
-            }
-
-            scenarioResult = scenario.done();
-            refreshAll();
-            return;
-        }
-
-        const answer = event.target.closest("[data-scenario-answer]");
-
-        if (answer) {
-            scenarioResult = scenarioAnswers[answer.dataset.scenarioAnswer];
-            renderScenario();
+            showToast("Testversionen er nulstillet. Beskederne vises igen første gang.");
         }
     });
-}
 
+    dialog.addEventListener("click", event => {
+        if (event.target === dialog || event.target.closest("[data-sim-close]")) {
+            return closeScenario();
+        }
+
+        if (event.target.closest("[data-sim-save-likes]")) {
+            readChoice("likes");
+            closeScenario();
+            refreshAll();
+            return showToast(findSetting("likes").who());
+        }
+
+        const background = event.target.closest("[data-sim-bg]");
+        if (background) {
+            sim.draft.image = null;
+            sim.draft.bg = Number(background.dataset.simBg);
+            sim.draft.colors = storyBackgrounds[sim.draft.bg];
+            return renderComposer();
+        }
+
+        const step = event.target.closest("[data-sim-story-step]");
+        if (step) {
+            sim.draft.step = step.dataset.simStoryStep;
+            return renderComposer();
+        }
+
+        if (event.target.closest("[data-sim-story-next]")) {
+            if (sim.firstTime.story) {
+                sim.draft.step = "audience";
+                return renderComposer();
+            }
+            return shareStory();
+        }
+
+        if (event.target.closest("[data-sim-share]")) {
+            readChoice("storyAudience");
+            refreshAll();
+            return shareStory();
+        }
+
+        if (event.target.closest("[data-sim-delete-story]")) {
+            sim.myStory = null;
+            closeScenario();
+            renderSimStories();
+            return showToast("Din story er slettet.");
+        }
+
+        const answer = event.target.closest("[data-sim-answer]");
+        if (answer) {
+            sim.pending = sim.pending.filter(id => id !== answer.dataset.simFor);
+            closeScenario();
+            renderSimNotifications();
+            showToast(simAnswers[answer.dataset.simAnswer]);
+        }
+    });
+
+    /* story text and picture */
+    dialog.addEventListener("input", event => {
+        if (!event.target.matches("[data-sim-text]")) return;
+
+        sim.draft.text = event.target.value;
+        const preview = dialog.querySelector(".sim-story-text");
+
+        if (preview) {
+            preview.textContent = sim.draft.text;
+        } else if (sim.draft.text) {
+            dialog.querySelector(".sim-story-preview").insertAdjacentHTML(
+                "beforeend",
+                `<span class="sim-story-text">${escapeHTML(sim.draft.text)}</span>`
+            );
+        }
+    });
+
+    dialog.addEventListener("change", event => {
+        if (!event.target.matches("[data-sim-image]")) return;
+
+        const file = event.target.files[0];
+        if (!file || !file.type.startsWith("image/")) return;
+
+        // a local preview only - the picture never leaves the browser
+        sim.draft.image = URL.createObjectURL(file);
+        renderComposer();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !dialog.hidden) closeScenario();
+    });
+}
 
 
 const helpTopics = [
@@ -1341,12 +1575,6 @@ const helpTopics = [
     }
 ];
 
-
-/* FORGIVING SEARCH
-   - ignores capital letters, accents and punctuation
-   - ignores filler words like "hvem", "kan", "se", "min"
-   - accepts small spelling mistakes ("lokaton", "privt")
-   - sorts the best matches first */
 
 const stopWords = new Set([
     "hvem", "hvad", "hvordan", "hvorfor", "kan", "se", "ser",
@@ -1478,7 +1706,6 @@ function setupSearch() {
         renderHelpResults(search.value);
     });
 }
-
 
 
 function initialisePrototype() {
